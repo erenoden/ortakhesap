@@ -1,11 +1,9 @@
-html_content = """<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="tr" class="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ortak Hesap - Masraf ve Hesap Bölüştürücü</title>
-    <link rel="icon" type="image/png" href="logo.png">
-    <link rel="apple-touch-icon" href="logo.png">
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Plus Jakarta Sans & Inter -->
@@ -403,7 +401,7 @@ html_content = """<!DOCTYPE html>
         }
 
         function getInitials(name) {
-            const parts = name.trim().split(/\\s+/);
+            const parts = name.trim().split(/\s+/);
             if (parts.length === 1) {
                 return parts[0].slice(0, 2).toLocaleUpperCase('tr-TR');
             }
@@ -1017,7 +1015,7 @@ html_content = """<!DOCTYPE html>
                 lines.push(`• ${p.name}: Ödediği ${formatTL(p.paid)} | Payı ${formatTL(p.share)} | Net: ${netStr}`);
             });
 
-            const summaryText = lines.join('\\n');
+            const summaryText = lines.join('\n');
 
             const textArea = document.createElement('textarea');
             textArea.value = summaryText;
@@ -1075,7 +1073,7 @@ html_content = """<!DOCTYPE html>
                 }
 
                 if (isNaN(amount) || amount <= 0) {
-                    showToast('Lütfen 0\\'dan büyük geçerli bir tutar girin.', 'error');
+                    showToast('Lütfen 0\'dan büyük geçerli bir tutar girin.', 'error');
                     amountInput.focus();
                     return;
                 }
@@ -1159,9 +1157,4 @@ html_content = """<!DOCTYPE html>
         });
     </script>
 </body>
-</html>"""
-
-with open("index.html", "w", encoding="utf-8") as f:
-    f.write(html_content)
-
-print("index.html başarıyla oluşturuldu.")
+</html>
