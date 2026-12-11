@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ortak Hesap - Masraf ve Hesap Bölüştürücü</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            color-scheme: dark;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #09090b;
+            background-image:
+                radial-gradient(circle at 12% 0%, rgba(99, 102, 241, 0.14) 0%, transparent 42%),
+                radial-gradient(circle at 88% 8%, rgba(139, 92, 246, 0.11) 0%, transparent 38%),
+                radial-gradient(circle at 50% 100%, rgba(16, 185, 129, 0.06) 0%, transparent 45%);
+            background-attachment: fixed;
+            color: #f4f4f5;
+            -webkit-tap-highlight-color: transparent;
+        }
+        h1, h2, h3, .font-display {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+        html {
+            scroll-behavior: smooth;
+        }
+        /* Glassmorphism Kart Yüzeyi */
+        .glass-card {
+            background: rgba(24, 24, 27, 0.72);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            box-shadow: 0 12px 36px -8px rgba(0, 0, 0, 0.55), inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+        }
+        /* Koyu tema Select ok ikonu ve input uyumu */
+        select option {
+            background-color: #18181b;
+            color: #f4f4f5;
+        }
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            opacity: 0.4;
+        }
+        @keyframes pulseHighlightDark {
+            0% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.55); border-color: rgba(129, 140, 248, 0.7); }
+            70% { box-shadow: 0 0 0 14px rgba(99, 102, 241, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0); }
+        }
+        .highlight-result {
+            animation: pulseHighlightDark 1.2s ease-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-20 selection:bg-indigo-500/30 selection:text-indigo-200">
+
+    <!-- Bildirim (Toast) Mesaj Kutusu -->
+    <div id="toast-container" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 w-11/12 max-w-md pointer-events-none transition-all duration-300 opacity-0 translate-y-4">
+        <div id="toast-box" class="bg-zinc-900/95 backdrop-blur-xl text-zinc-100 border border-white/15 px-5 py-3.5 rounded-2xl shadow-2xl shadow-black/80 flex items-center gap-3 text-sm font-medium">
+            <span id="toast-icon" class="text-emerald-400 shrink-0"></span>
+            <span id="toast-message">Bildirim mesajı</span>
+        </div>
+    </div>
+
+    <!-- Özel Onay Modalı (alert/confirm yerine) -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-md p-4">
+        <div class="bg-zinc-900/95 border border-white/10 rounded-2xl max-w-sm w-full p-6 shadow-2xl shadow-black/90 transform transition-all">
+            <div class="w-12 h-12 rounded-2xl bg-rose-500/15 border border-rose-500/30 text-rose-400 flex items-center justify-center mb-4">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                </svg>
+            </div>
+            <h3 id="modal-title" class="text-lg font-bold text-white mb-2">Tüm Veriler Silinsin mi?</h3>
+            <p id="modal-desc" class="text-sm text-zinc-400 mb-6 leading-relaxed">Eklenen tüm kişiler ve harcama kayıtları kalıcı olarak temizlenecek. Bu işlem geri alınamaz.</p>
+            <div class="flex gap-3">
+                <button id="modal-cancel" class="flex-1 py-2.5 px-4 rounded-xl bg-zinc-800/80 border border-white/10 text-zinc-300 font-semibold text-sm hover:bg-zinc-800 hover:text-white active:scale-95 transition">Vazgeç</button>
+                <button id="modal-confirm" class="flex-1 py-2.5 px-4 rounded-xl bg-rose-600 text-white font-semibold text-sm hover:bg-rose-500 shadow-lg shadow-rose-600/25 active:scale-95 transition">Evet, Sıfırla</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Üst Başlık ve Hızlı İşlemler (Header) -->
+    <header class="bg-zinc-950/75 backdrop-blur-xl border-b border-white/10 sticky top-0 z-30">
+        <div class="max-w-3xl mx-auto px-4 py-4 sm:py-5">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3.5">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-500 via-violet-600 to-purple-600 text-white flex items-center justify-center shadow-lg shadow-indigo-500/25 ring-1 ring-white/20 shrink-0">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">Ortak Hesap</h1>
+                        <p class="text-xs sm:text-sm text-zinc-400">Tatil ve yemek masraflarını saniyeler içinde adilce bölüştürün.</p>
+                    </div>
+                </div>
+
+                <!-- Üst Yardımcı Butonlar -->
+                <div class="flex items-center gap-2 pt-0.5 sm:pt-0">
+                    <button id="btn-load-sample" type="button" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-500/15 text-indigo-300 hover:bg-indigo-500/25 hover:text-indigo-200 border border-indigo-400/25 transition active:scale-95">
+                        <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/>
+                        </svg>
+                        Örnek Tatil Yükle
+                    </button>
+                    <button id="btn-reset-all" type="button" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rose-500/15 text-rose-300 hover:bg-rose-500/25 hover:text-rose-200 border border-rose-500/25 transition active:scale-95">
+                        <svg class="w-4 h-4 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                        </svg>
+                        Tümünü Sıfırla
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Ana İçerik Alanı -->
+    <main class="max-w-3xl mx-auto px-4 pt-6 space-y-6">
+
+        <!-- ADIM 1: KİŞİLER -->
+        <section class="glass-card rounded-2xl p-5 sm:p-6">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-7 h-7 rounded-lg bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 font-bold text-sm flex items-center justify-center">1</span>
+                    <h2 class="text-base sm:text-lg font-bold text-white">Gruptaki Kişiler</h2>
+                </div>
+                <span id="participant-count-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-zinc-300 tabular-nums">0 Kişi</span>
+            </div>
+
+            <!-- Kişi Ekleme Formu -->
+            <form id="add-participant-form" class="flex gap-2.5 mb-4">
+                <input
+                    type="text"
+                    id="participant-name-input"
+                    placeholder="İsim girin (ör. Ahmet, Ayşe...)"
+                    maxlength="30"
+                    autocomplete="off"
+                    class="flex-1 min-w-0 px-4 py-3 rounded-xl border border-white/10 bg-zinc-900/80 text-white placeholder-zinc-500 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-indigo-500/60 focus:border-indigo-400 transition"
+                >
+                <button
+                    type="submit"
+                    class="px-5 py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 text-white font-semibold text-sm sm:text-base hover:from-indigo-500 hover:to-violet-500 active:scale-95 transition shrink-0 inline-flex items-center gap-1.5 shadow-lg shadow-indigo-600/25"
+                >
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+                    </svg>
+                    <span>Kişi Ekle</span>
+                </button>
+            </form>
+
+            <!-- Eklenen Kişiler Listesi (Renkli Avatar Hap Etiketler) -->
+            <div id="participants-list" class="flex flex-wrap gap-2.5">
+                <!-- Dinamik olarak JS ile doldurulacak -->
+            </div>
+        </section>
+
+        <!-- ADIM 2: HARCAMA EKLE -->
+        <section class="glass-card rounded-2xl p-5 sm:p-6">
+            <div class="flex items-center gap-2.5 mb-4">
+                <span class="w-7 h-7 rounded-lg bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 font-bold text-sm flex items-center justify-center">2</span>
+                <h2 class="text-base sm:text-lg font-bold text-white">Harcama Ekle</h2>
+            </div>
+
+            <!-- Kişi yoksa uyarı göster -->
+            <div id="no-participants-warning" class="bg-amber-500/10 border border-amber-500/25 rounded-xl p-4 text-sm text-amber-200 flex items-center gap-3">
+                <svg class="w-5 h-5 text-amber-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                <span>Harcama ekleyebilmek için önce yukarıdan gruba en az 2 kişi ekleyin veya <strong class="text-amber-100">Örnek Tatil Yükle</strong> butonunu kullanın.</span>
+            </div>
+
+            <!-- Harcama Formu -->
+            <form id="add-expense-form" class="space-y-4 hidden">
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5">
+                    <!-- Harcama Açıklaması -->
+                    <div class="sm:col-span-7">
+                        <label for="expense-desc" class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">Harcama Açıklaması</label>
+                        <input
+                            type="text"
+                            id="expense-desc"
+                            placeholder="Örn: Akşam Yemeği, Yakıt, Müze..."
+                            maxlength="50"
+                            required
+                            class="w-full px-4 py-3 rounded-xl border border-white/10 bg-zinc-900/80 text-white placeholder-zinc-500 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-indigo-500/60 focus:border-indigo-400 transition"
+                        >
+                    </div>
+
+                    <!-- Tutar (TL) -->
+                    <div class="sm:col-span-5">
+                        <label for="expense-amount" class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">Tutar (₺)</label>
+                        <div class="relative">
+                            <input
+                                type="number"
+                                id="expense-amount"
+                                placeholder="0,00"
+                                step="0.01"
+                                min="0.01"
+                                inputmode="decimal"
+                                required
+                                class="w-full pl-4 pr-10 py-3 rounded-xl border border-white/10 bg-zinc-900/80 text-white font-semibold tabular-nums placeholder-zinc-500 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-indigo-500/60 focus:border-indigo-400 transition"
+                            >
+                            <span class="absolute right-4 top-1/2 -translate-y-1/2 text-zinc-400 font-bold">₺</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kim Ödedi? -->
+                <div>
+                    <label for="expense-payer" class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">Kim Ödedi?</label>
+                    <div class="relative">
+                        <select
+                            id="expense-payer"
+                            class="w-full appearance-none px-4 py-3 rounded-xl border border-white/10 bg-zinc-900/80 text-white font-medium text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-indigo-500/60 focus:border-indigo-400 transition"
+                        >
+                            <!-- JS ile doldurulacak -->
+                        </select>
+                        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3.5 text-zinc-400">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kimler Bu Harcamaya Dahil? -->
+                <div class="pt-1">
+                    <div class="flex items-center justify-between mb-2">
+                        <label class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider">Kimler Bu Harcamaya Dahil?</label>
+                        <button
+                            type="button"
+                            id="btn-toggle-all-split"
+                            class="text-xs font-semibold text-indigo-400 hover:text-indigo-300 px-2.5 py-1 rounded-lg bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-400/20 transition"
+                        >
+                            Tümünü Kaldır
+                        </button>
+                    </div>
+                    <div id="split-checkboxes-container" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                        <!-- Dinamik onay kutuları -->
+                    </div>
+                </div>
+
+                <!-- Harcamayı Ekle Butonu -->
+                <div class="pt-2">
+                    <button
+                        type="submit"
+                        class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600 text-white font-bold text-sm sm:text-base hover:brightness-110 active:scale-98 transition shadow-lg shadow-indigo-600/25 flex items-center justify-center gap-2"
+                    >
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                        </svg>
+                        <span>Harcamayı Ekle</span>
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- ADIM 3: HARCAMA LİSTESİ & ÖZET -->
+        <section class="glass-card rounded-2xl p-5 sm:p-6">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-7 h-7 rounded-lg bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 font-bold text-sm flex items-center justify-center">3</span>
+                    <h2 class="text-base sm:text-lg font-bold text-white">Harcama Listesi</h2>
+                </div>
+                <span id="expense-count-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-zinc-300 tabular-nums">0 Kayıt</span>
+            </div>
+
+            <!-- Toplam Grup Harcaması ve Kişi Başı Ortalama Kartları -->
+            <div class="grid grid-cols-2 gap-3 mb-5">
+                <div class="bg-zinc-900/75 border border-white/10 rounded-xl p-3.5 sm:p-4">
+                    <p class="text-xs font-medium text-zinc-400 mb-1">Toplam Grup Harcaması</p>
+                    <p id="total-group-spend" class="text-lg sm:text-2xl font-extrabold text-white tracking-tight tabular-nums">0,00 ₺</p>
+                </div>
+                <div class="bg-zinc-900/75 border border-white/10 rounded-xl p-3.5 sm:p-4">
+                    <p class="text-xs font-medium text-zinc-400 mb-1">Kişi Başı Ortalama</p>
+                    <p id="average-per-person" class="text-lg sm:text-2xl font-extrabold text-indigo-400 tracking-tight tabular-nums">0,00 ₺</p>
+                </div>
+            </div>
+
+            <!-- Harcamalar Listesi -->
+            <div id="expenses-list" class="space-y-3">
+                <!-- Dinamik olarak doldurulacak -->
+            </div>
+        </section>
+
+        <!-- TEK TIKLA HESAPLAMA BUTONU -->
+        <div class="py-1">
+            <button
+                id="btn-calculate-scroll"
+                type="button"
+                class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-indigo-600 via-violet-600 to-indigo-600 text-white font-extrabold text-base sm:text-lg shadow-xl shadow-indigo-600/30 ring-1 ring-white/15 hover:brightness-110 active:scale-98 transition flex items-center justify-center gap-3 cursor-pointer"
+            >
+                <svg class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                </svg>
+                <span>Kim Kime Ne Kadar Göndermeli? (Hesapla)</span>
+            </button>
+        </div>
+
+        <!-- ADIM 4: SONUÇ VE TRANSFER PLANI -->
+        <section id="settlement-section" class="glass-card rounded-2xl border-indigo-500/30 p-5 sm:p-6 scroll-mt-24">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-7 h-7 rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600 text-white font-bold text-sm flex items-center justify-center shadow-md shadow-indigo-500/30">4</span>
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-white">Hesaplaşma ve Transfer Planı</h2>
+                        <p class="text-xs text-zinc-400">En az sayıda para transferi ile sadeleştirilmiş sonuçlar</p>
+                    </div>
+                </div>
+
+                <!-- WhatsApp / Kopyala Butonu -->
+                <button
+                    id="btn-share-summary"
+                    type="button"
+                    class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25 hover:text-emerald-200 border border-emerald-500/30 font-bold text-xs sm:text-sm transition active:scale-95 shrink-0"
+                >
+                    <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/>
+                    </svg>
+                    <span>Sonucu Kopyala / WhatsApp'ta Paylaş</span>
+                </button>
+            </div>
+
+            <!-- Transfer Kartları -->
+            <div class="mb-6">
+                <h3 class="text-xs font-bold text-zinc-400 uppercase tracking-wider mb-3">Yapılacak Para Transferleri</h3>
+                <div id="transfers-list" class="space-y-2.5">
+                    <!-- Dinamik transfer kartları -->
+                </div>
+            </div>
+
+            <!-- Kişi Bazlı Bakiye Özeti ve Durum Çubukları -->
+            <div class="border-t border-white/10 pt-5">
+                <h3 class="text-xs font-bold text-zinc-400 uppercase tracking-wider mb-3">Kişi Bazlı Bakiye Özeti</h3>
+                <div id="balances-list" class="space-y-3">
+                    <!-- Dinamik bakiye kartları -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Alt Bilgi -->
+    <footer class="max-w-3xl mx-auto px-4 pt-8 text-center text-xs text-zinc-500">
+        <p>Verileriniz tarayıcınızda güvenle saklanır, sayfa yenilense bile kaybolmaz.</p>
+    </footer>
+
+    <script>
+        /**
+         * ORTAK HESAP - MASRAF VE HESAP BÖLÜŞTÜRÜCÜ (DARK MODE EDITION)
+         * Tüm uygulama durumu, hesaplama algoritmaları, avatar renklendirme ve arayüz güncellemeleri.
+         */
+
+        const STORAGE_KEY = 'ortak_hesap_data_v1';
+
+        // Kişilere özel modern koyu tema avatar renk paleti
+        const AVATAR_PALETTES = [
+            { bg: 'bg-indigo-500/20', text: 'text-indigo-300', border: 'border-indigo-400/35' },
+            { bg: 'bg-violet-500/20', text: 'text-violet-300', border: 'border-violet-400/35' },
+            { bg: 'bg-emerald-500/20', text: 'text-emerald-300', border: 'border-emerald-400/35' },
+            { bg: 'bg-cyan-500/20', text: 'text-cyan-300', border: 'border-cyan-400/35' },
+            { bg: 'bg-amber-500/20', text: 'text-amber-300', border: 'border-amber-400/35' },
+            { bg: 'bg-rose-500/20', text: 'text-rose-300', border: 'border-rose-400/35' },
+            { bg: 'bg-fuchsia-500/20', text: 'text-fuchsia-300', border: 'border-fuchsia-400/35' },
+            { bg: 'bg-sky-500/20', text: 'text-sky-300', border: 'border-sky-400/35' }
+        ];
+
+        // Uygulama Durumu (State)
+        let state = {
+            participants: [], // [{ id: string, name: string }]
+            expenses: []      // [{ id: string, description: string, amount: number, payerId: string, splitBetweenIds: string[], createdAt: number }]
+        };
+
+        // Para Formatlayıcı (Türk Lirası: 1.250,00 ₺)
+        const currencyFormatter = new Intl.NumberFormat('tr-TR', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+
+        function formatTL(amount) {
+            const cleanAmount = Math.abs(amount) < 0.005 ? 0 : amount;
+            return `${currencyFormatter.format(cleanAmount)} ₺`;
+        }
+
+        // İsimden tutarlı renk paleti ve baş harf üret
+        function getPersonAvatarStyle(name, index = 0) {
+            let hash = 0;
+            for (let i = 0; i < name.length; i++) {
+                hash = name.charCodeAt(i) + ((hash << 5) - hash);
+            }
+            const paletteIndex = Math.abs(hash + index) % AVATAR_PALETTES.length;
+            return AVATAR_PALETTES[paletteIndex];
+        }
+
+        function getInitials(name) {
+            const parts = name.trim().split(/\s+/);
+            if (parts.length === 1) {
+                return parts[0].slice(0, 2).toLocaleUpperCase('tr-TR');
+            }
+            return (parts[0][0] + parts[parts.length - 1][0]).toLocaleUpperCase('tr-TR');
+        }
+
+        // Benzersiz ID oluşturucu
+        function generateId() {
+            return Date.now().toString(36) + Math.random().toString(36).substring(2, 7);
+        }
+
+        // Verileri localStorage'a kaydet
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                console.error('Veri kaydedilirken hata oluştu:', e);
+            }
+        }
+
+        // Verileri localStorage'dan yükle
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed.participants) && Array.isArray(parsed.expenses)) {
+                        state = parsed;
+                        return;
+                    }
+                }
+            } catch (e) {
+                console.error('Veri yüklenirken hata oluştu:', e);
+            }
+        }
+
+        // Toast Bildirim Gösterici
+        let toastTimeout;
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const msgEl = document.getElementById('toast-message');
+            const iconEl = document.getElementById('toast-icon');
+
+            msgEl.textContent = message;
+
+            if (type === 'error') {
+                iconEl.className = 'text-rose-400 shrink-0';
+                iconEl.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`;
+            } else {
+                iconEl.className = 'text-emerald-400 shrink-0';
+                iconEl.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>`;
+            }
+
+            container.classList.remove('opacity-0', 'translate-y-4');
+            container.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                container.classList.remove('opacity-100', 'translate-y-0');
+                container.classList.add('opacity-0', 'translate-y-4');
+            }, 3000);
+        }
+
+        // Özel Onay Modalı
+        function openConfirmModal(title, desc, onConfirm) {
+            const modal = document.getElementById('confirm-modal');
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-desc').textContent = desc;
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            const cancelBtn = document.getElementById('modal-cancel');
+            const confirmBtn = document.getElementById('modal-confirm');
+
+            const cleanup = () => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                cancelBtn.onclick = null;
+                confirmBtn.onclick = null;
+            };
+
+            cancelBtn.onclick = cleanup;
+            confirmBtn.onclick = () => {
+                cleanup();
+                onConfirm();
+            };
+        }
+
+        // Örnek Tatil Verisi Yükle
+        function loadSampleData() {
+            const p1 = { id: 'p_ahmet', name: 'Ahmet' };
+            const p2 = { id: 'p_ayse', name: 'Ayşe' };
+            const p3 = { id: 'p_mehmet', name: 'Mehmet' };
+            const p4 = { id: 'p_zeynep', name: 'Zeynep' };
+
+            state.participants = [p1, p2, p3, p4];
+            state.expenses = [
+                {
+                    id: 'e_1',
+                    description: 'Otel Konaklama (2 Gece)',
+                    amount: 6400.00,
+                    payerId: p1.id,
+                    splitBetweenIds: [p1.id, p2.id, p3.id, p4.id],
+                    createdAt: Date.now() - 300000
+                },
+                {
+                    id: 'e_2',
+                    description: 'Sahil Restoran Akşam Yemeği',
+                    amount: 2400.00,
+                    payerId: p2.id,
+                    splitBetweenIds: [p1.id, p2.id, p3.id, p4.id],
+                    createdAt: Date.now() - 200000
+                },
+                {
+                    id: 'e_3',
+                    description: 'Araç Yakıt (Gidiş-Dönüş)',
+                    amount: 1350.00,
+                    payerId: p3.id,
+                    splitBetweenIds: [p1.id, p2.id, p3.id],
+                    createdAt: Date.now() - 100000
+                },
+                {
+                    id: 'e_4',
+                    description: 'Market & Kahvaltılık Alışverişi',
+                    amount: 850.00,
+                    payerId: p4.id,
+                    splitBetweenIds: [p1.id, p2.id, p3.id, p4.id],
+                    createdAt: Date.now()
+                }
+            ];
+
+            saveState();
+            renderAll();
+            showToast('Örnek tatil masrafları yüklendi!');
+        }
+
+        // Kişi Ekleme
+        function addParticipant(name) {
+            const trimmed = name.trim();
+            if (!trimmed) {
+                showToast('Lütfen geçerli bir isim girin.', 'error');
+                return;
+            }
+
+            const exists = state.participants.some(p => p.name.toLocaleLowerCase('tr-TR') === trimmed.toLocaleLowerCase('tr-TR'));
+            if (exists) {
+                showToast('Bu isimde bir kişi zaten grupta var.', 'error');
+                return;
+            }
+
+            state.participants.push({
+                id: generateId(),
+                name: trimmed
+            });
+
+            saveState();
+            renderAll();
+            showToast(`${trimmed} gruba eklendi.`);
+        }
+
+        // Kişi Silme
+        function removeParticipant(participantId) {
+            const person = state.participants.find(p => p.id === participantId);
+            if (!person) return;
+
+            const isPayer = state.expenses.some(e => e.payerId === participantId);
+            if (isPayer) {
+                showToast(`${person.name} adına kayıtlı harcamalar var. Önce ilgili harcamaları silin.`, 'error');
+                return;
+            }
+
+            state.expenses.forEach(exp => {
+                exp.splitBetweenIds = exp.splitBetweenIds.filter(id => id !== participantId);
+            });
+
+            state.expenses = state.expenses.filter(exp => exp.splitBetweenIds.length > 0);
+            state.participants = state.participants.filter(p => p.id !== participantId);
+
+            saveState();
+            renderAll();
+            showToast(`${person.name} gruptan çıkarıldı.`);
+        }
+
+        // Harcama Ekleme
+        function addExpense(description, amount, payerId, splitBetweenIds) {
+            state.expenses.unshift({
+                id: generateId(),
+                description: description.trim(),
+                amount: parseFloat(amount),
+                payerId,
+                splitBetweenIds,
+                createdAt: Date.now()
+            });
+
+            saveState();
+            renderAll();
+            showToast('Harcama başarıyla eklendi!');
+        }
+
+        // Harcama Silme
+        function removeExpense(expenseId) {
+            state.expenses = state.expenses.filter(e => e.id !== expenseId);
+            saveState();
+            renderAll();
+            showToast('Harcama silindi.');
+        }
+
+        /**
+         * HESAPLAMA VE EN AZ TRANSFER ALGORİTMASI (Greedy Debt Simplification)
+         */
+        function calculateSettlements() {
+            const balancesMap = {};
+
+            state.participants.forEach((p, idx) => {
+                balancesMap[p.id] = {
+                    id: p.id,
+                    name: p.name,
+                    index: idx,
+                    paid: 0,
+                    share: 0,
+                    net: 0
+                };
+            });
+
+            let totalGroupSpend = 0;
+
+            state.expenses.forEach(exp => {
+                const amount = Number(exp.amount) || 0;
+                totalGroupSpend += amount;
+
+                if (balancesMap[exp.payerId]) {
+                    balancesMap[exp.payerId].paid += amount;
+                }
+
+                const validSplits = exp.splitBetweenIds.filter(id => balancesMap[id]);
+                if (validSplits.length > 0) {
+                    const perPersonShare = amount / validSplits.length;
+                    validSplits.forEach(id => {
+                        balancesMap[id].share += perPersonShare;
+                    });
+                }
+            });
+
+            const individualBalances = Object.values(balancesMap).map(item => {
+                item.net = item.paid - item.share;
+                return item;
+            });
+
+            const debtors = [];
+            const creditors = [];
+
+            individualBalances.forEach(person => {
+                if (person.net < -0.009) {
+                    debtors.push({ id: person.id, name: person.name, amount: Math.abs(person.net) });
+                } else if (person.net > 0.009) {
+                    creditors.push({ id: person.id, name: person.name, amount: person.net });
+                }
+            });
+
+            const transfers = [];
+
+            while (debtors.length > 0 && creditors.length > 0) {
+                debtors.sort((a, b) => b.amount - a.amount);
+                creditors.sort((a, b) => b.amount - a.amount);
+
+                const debtor = debtors[0];
+                const creditor = creditors[0];
+
+                const transferAmount = Math.min(debtor.amount, creditor.amount);
+
+                if (transferAmount >= 0.01) {
+                    transfers.push({
+                        fromId: debtor.id,
+                        fromName: debtor.name,
+                        toId: creditor.id,
+                        toName: creditor.name,
+                        amount: transferAmount
+                    });
+                }
+
+                debtor.amount -= transferAmount;
+                creditor.amount -= transferAmount;
+
+                if (debtor.amount < 0.009) debtors.shift();
+                if (creditor.amount < 0.009) creditors.shift();
+            }
+
+            return {
+                totalGroupSpend,
+                averagePerPerson: state.participants.length > 0 ? totalGroupSpend / state.participants.length : 0,
+                individualBalances,
+                transfers
+            };
+        }
+
+        // Kişiler Bölümünü Render Et
+        function renderParticipants() {
+            const listEl = document.getElementById('participants-list');
+            const badgeEl = document.getElementById('participant-count-badge');
+            const warningEl = document.getElementById('no-participants-warning');
+            const formEl = document.getElementById('add-expense-form');
+
+            badgeEl.textContent = `${state.participants.length} Kişi`;
+
+            if (state.participants.length === 0) {
+                listEl.innerHTML = `<p class="text-sm text-zinc-500 italic py-1">Henüz kimse eklenmedi. Yukarıdan isim ekleyerek başlayın.</p>`;
+            } else {
+                listEl.innerHTML = state.participants.map((person, index) => {
+                    const avatarStyle = getPersonAvatarStyle(person.name, index);
+                    const initials = getInitials(person.name);
+
+                    return `
+                        <span class="inline-flex items-center gap-2 pl-1.5 pr-2 py-1.5 rounded-full bg-zinc-900/90 border border-white/10 text-zinc-100 text-sm font-semibold transition hover:border-white/20 hover:bg-zinc-800/90">
+                            <span class="w-7 h-7 rounded-full ${avatarStyle.bg} ${avatarStyle.text} border ${avatarStyle.border} text-xs font-extrabold flex items-center justify-center shrink-0">
+                                ${escapeHTML(initials)}
+                            </span>
+                            <span>${escapeHTML(person.name)}</span>
+                            <button
+                                type="button"
+                                onclick="removeParticipant('${person.id}')"
+                                title="${escapeHTML(person.name)} kişisini sil"
+                                class="w-6 h-6 rounded-full text-zinc-500 hover:text-rose-400 hover:bg-rose-500/15 flex items-center justify-center transition"
+                            >
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/>
+                                </svg>
+                            </button>
+                        </span>
+                    `;
+                }).join('');
+            }
+
+            if (state.participants.length < 2) {
+                warningEl.classList.remove('hidden');
+                formEl.classList.add('hidden');
+            } else {
+                warningEl.classList.add('hidden');
+                formEl.classList.remove('hidden');
+
+                const payerSelect = document.getElementById('expense-payer');
+                const currentPayer = payerSelect.value;
+                payerSelect.innerHTML = state.participants.map(p =>
+                    `<option value="${p.id}">${escapeHTML(p.name)}</option>`
+                ).join('');
+                if (state.participants.some(p => p.id === currentPayer)) {
+                    payerSelect.value = currentPayer;
+                }
+
+                const checkboxesContainer = document.getElementById('split-checkboxes-container');
+                checkboxesContainer.innerHTML = state.participants.map((p, index) => {
+                    const avatarStyle = getPersonAvatarStyle(p.name, index);
+                    const initials = getInitials(p.name);
+
+                    return `
+                        <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-white/10 bg-zinc-900/60 hover:bg-indigo-500/10 hover:border-indigo-400/35 cursor-pointer transition select-none">
+                            <input
+                                type="checkbox"
+                                name="split-participant"
+                                value="${p.id}"
+                                checked
+                                class="w-4 h-4 rounded accent-indigo-500 bg-zinc-800 border-white/20 focus:ring-indigo-500"
+                            >
+                            <span class="w-6 h-6 rounded-full ${avatarStyle.bg} ${avatarStyle.text} border ${avatarStyle.border} text-[10px] font-bold flex items-center justify-center shrink-0">
+                                ${escapeHTML(initials)}
+                            </span>
+                            <span class="text-sm font-medium text-zinc-200 truncate">${escapeHTML(p.name)}</span>
+                        </label>
+                    `;
+                }).join('');
+
+                updateToggleAllButtonText();
+            }
+        }
+
+        // Tümünü Seç / Kaldır buton metnini güncelle
+        function updateToggleAllButtonText() {
+            const checkboxes = document.querySelectorAll('input[name="split-participant"]');
+            const btn = document.getElementById('btn-toggle-all-split');
+            if (!btn || checkboxes.length === 0) return;
+
+            const allChecked = Array.from(checkboxes).every(cb => cb.checked);
+            btn.textContent = allChecked ? 'Tümünü Kaldır' : 'Tümünü Seç';
+        }
+
+        // Harcama Listesini Render Et
+        function renderExpenses() {
+            const listEl = document.getElementById('expenses-list');
+            const badgeEl = document.getElementById('expense-count-badge');
+
+            badgeEl.textContent = `${state.expenses.length} Kayıt`;
+
+            if (state.expenses.length === 0) {
+                listEl.innerHTML = `
+                    <div class="text-center py-8 px-4 border border-dashed border-white/10 bg-zinc-900/40 rounded-xl">
+                        <p class="text-sm font-medium text-zinc-400">Henüz harcama eklenmedi.</p>
+                        <p class="text-xs text-zinc-500 mt-1">Yukarıdaki formu kullanarak yaptığınız harcamaları ekleyin.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const participantMap = {};
+            state.participants.forEach((p, idx) => {
+                participantMap[p.id] = { name: p.name, index: idx };
+            });
+
+            listEl.innerHTML = state.expenses.map(exp => {
+                const payerInfo = participantMap[exp.payerId] || { name: 'Bilinmeyen', index: 0 };
+                const payerStyle = getPersonAvatarStyle(payerInfo.name, payerInfo.index);
+
+                const splitNames = exp.splitBetweenIds
+                    .map(id => participantMap[id]?.name)
+                    .filter(Boolean);
+
+                const splitText = splitNames.length === state.participants.length
+                    ? `Herkes (${splitNames.length} kişi)`
+                    : splitNames.join(', ');
+
+                return `
+                    <div class="flex items-center justify-between gap-3 p-3.5 sm:p-4 rounded-xl border border-white/10 bg-zinc-900/70 hover:bg-zinc-900 hover:border-white/15 transition">
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <h3 class="font-bold text-white text-sm sm:text-base truncate">${escapeHTML(exp.description)}</h3>
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-semibold ${payerStyle.bg} ${payerStyle.text} border ${payerStyle.border}">
+                                    Ödeyen: ${escapeHTML(payerInfo.name)}
+                                </span>
+                            </div>
+                            <p class="text-xs text-zinc-400 mt-1.5 truncate">
+                                <span class="font-medium text-zinc-300">Dahil olanlar:</span> ${escapeHTML(splitText)}
+                            </p>
+                        </div>
+
+                        <div class="flex items-center gap-2.5 shrink-0">
+                            <span class="font-extrabold text-white text-sm sm:text-base whitespace-nowrap tabular-nums">${formatTL(exp.amount)}</span>
+                            <button
+                                type="button"
+                                onclick="removeExpense('${exp.id}')"
+                                title="Harcamayı sil"
+                                class="p-2 rounded-lg text-zinc-500 hover:text-rose-400 hover:bg-rose-500/15 transition"
+                            >
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Sonuç ve Transfer Planını Render Et
+        function renderSettlements() {
+            const { totalGroupSpend, averagePerPerson, individualBalances, transfers } = calculateSettlements();
+
+            document.getElementById('total-group-spend').textContent = formatTL(totalGroupSpend);
+            document.getElementById('average-per-person').textContent = formatTL(averagePerPerson);
+
+            const transfersListEl = document.getElementById('transfers-list');
+            const balancesListEl = document.getElementById('balances-list');
+
+            // Transferler Listesi
+            if (state.participants.length < 2 || state.expenses.length === 0) {
+                transfersListEl.innerHTML = `
+                    <div class="bg-zinc-900/60 border border-white/10 rounded-xl p-4 text-center text-sm text-zinc-400">
+                        Hesaplama yapılması için kişi ve harcama ekleyin.
+                    </div>
+                `;
+            } else if (transfers.length === 0) {
+                transfersListEl.innerHTML = `
+                    <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-4 flex items-center justify-center gap-2.5 text-emerald-300 font-semibold text-sm sm:text-base">
+                        <svg class="w-5 h-5 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        <span>Herkes ödeşmiş durumda, borç yok!</span>
+                    </div>
+                `;
+            } else {
+                transfersListEl.innerHTML = transfers.map(t => `
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-4 rounded-xl bg-gradient-to-r from-zinc-900/90 via-zinc-900/80 to-indigo-950/35 border border-white/10 hover:border-indigo-400/30 transition">
+                        <div class="flex items-center flex-wrap gap-2 text-sm sm:text-base">
+                            <span class="px-3 py-1 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-300 font-bold">${escapeHTML(t.fromName)}</span>
+                            <span class="text-indigo-400 font-bold">➔</span>
+                            <span class="px-3 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-bold">${escapeHTML(t.toName)}</span>
+                            <span class="text-zinc-400 font-medium">kişisine</span>
+                        </div>
+                        <div class="flex items-center justify-between sm:justify-end gap-2 pt-1.5 sm:pt-0 border-t sm:border-t-0 border-white/10">
+                            <span class="text-lg sm:text-xl font-extrabold text-emerald-400 tabular-nums">${formatTL(t.amount)}</span>
+                            <span class="text-xs font-semibold text-zinc-400">göndermeli</span>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // Kişi Bazlı Bakiye Özeti ve Görsel Durum Çubukları
+            if (individualBalances.length === 0) {
+                balancesListEl.innerHTML = `<p class="text-sm text-zinc-500 italic">Kişi bulunmuyor.</p>`;
+            } else {
+                const sortedBalances = [...individualBalances].sort((a, b) => b.net - a.net);
+                const maxAbsNet = Math.max(...sortedBalances.map(p => Math.abs(p.net)), 1);
+
+                balancesListEl.innerHTML = sortedBalances.map(person => {
+                    const isPositive = person.net > 0.009;
+                    const isNegative = person.net < -0.009;
+                    const avatarStyle = getPersonAvatarStyle(person.name, person.index);
+                    const initials = getInitials(person.name);
+
+                    let badgeClass = 'bg-zinc-800 text-zinc-300 border-white/10';
+                    let statusLabel = 'Ödeşmiş';
+                    let amountPrefix = '';
+                    let amountColor = 'text-zinc-300';
+                    let barColor = 'bg-zinc-600';
+
+                    if (isPositive) {
+                        badgeClass = 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
+                        statusLabel = 'Alacaklı';
+                        amountPrefix = '+';
+                        amountColor = 'text-emerald-400';
+                        barColor = 'bg-gradient-to-r from-emerald-500 to-teal-400';
+                    } else if (isNegative) {
+                        badgeClass = 'bg-rose-500/15 text-rose-300 border-rose-500/30';
+                        statusLabel = 'Borçlu';
+                        amountPrefix = '-';
+                        amountColor = 'text-rose-400';
+                        barColor = 'bg-gradient-to-r from-rose-500 to-orange-400';
+                    }
+
+                    // Orantılı çubuk genişliği (%12 - %100 arası görsel netlik için)
+                    const barWidthPercent = (isPositive || isNegative)
+                        ? Math.max(12, Math.min(100, Math.round((Math.abs(person.net) / maxAbsNet) * 100)))
+                        : 100;
+
+                    return `
+                        <div class="p-3.5 sm:p-4 rounded-xl bg-zinc-900/75 border border-white/10 space-y-2.5">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <div class="flex items-center gap-3">
+                                    <span class="w-9 h-9 rounded-full ${avatarStyle.bg} ${avatarStyle.text} border ${avatarStyle.border} text-xs font-extrabold flex items-center justify-center shrink-0">
+                                        ${escapeHTML(initials)}
+                                    </span>
+                                    <div>
+                                        <div class="font-bold text-white text-sm sm:text-base">${escapeHTML(person.name)}</div>
+                                        <div class="text-xs text-zinc-400 mt-0.5 flex flex-wrap gap-x-3 gap-y-1 tabular-nums">
+                                            <span>Ödediği: <strong class="text-zinc-200">${formatTL(person.paid)}</strong></span>
+                                            <span>Payı: <strong class="text-zinc-200">${formatTL(person.share)}</strong></span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-between sm:justify-end gap-2.5 pt-1.5 sm:pt-0 border-t sm:border-t-0 border-white/10">
+                                    <span class="text-xs font-semibold px-2.5 py-1 rounded-full border ${badgeClass}">${statusLabel}</span>
+                                    <span class="font-extrabold text-sm sm:text-base tabular-nums ${amountColor}">
+                                        ${amountPrefix}${formatTL(Math.abs(person.net))}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <!-- Görsel Durum Çubuğu -->
+                            <div class="w-full h-1.5 rounded-full bg-zinc-800/90 overflow-hidden">
+                                <div class="h-full rounded-full ${barColor} transition-all duration-500" style="width: ${barWidthPercent}%"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        // Tüm Arayüzü Güncelle
+        function renderAll() {
+            renderParticipants();
+            renderExpenses();
+            renderSettlements();
+        }
+
+        // HTML Güvenlik Kaçışı (XSS koruması)
+        function escapeHTML(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // WhatsApp / Pano için Özet Metni Oluştur ve Kopyala
+        function copySummaryToClipboard() {
+            if (state.participants.length === 0 || state.expenses.length === 0) {
+                showToast('Paylaşılacak harcama verisi bulunmuyor.', 'error');
+                return;
+            }
+
+            const { totalGroupSpend, individualBalances, transfers } = calculateSettlements();
+
+            let lines = [];
+            lines.push('🧾 *ORTAK HESAP - MASRAF ÖZETİ*');
+            lines.push(`💰 Toplam Grup Harcaması: *${formatTL(totalGroupSpend)}*`);
+            lines.push('');
+
+            lines.push('💸 *KİM KİME NE KADAR GÖNDERMELİ?*');
+            if (transfers.length === 0) {
+                lines.push('✅ Herkes ödeşmiş durumda, borç yok!');
+            } else {
+                transfers.forEach(t => {
+                    lines.push(`• *${t.fromName}* ➔ *${t.toName}* kişisine *${formatTL(t.amount)}* göndermeli`);
+                });
+            }
+
+            lines.push('');
+            lines.push('📊 *KİŞİ BAZLI BAKİYE ÖZETİ*');
+            individualBalances.forEach(p => {
+                let netStr = formatTL(0);
+                if (p.net > 0.009) netStr = `+${formatTL(p.net)} (Alacaklı)`;
+                else if (p.net < -0.009) netStr = `-${formatTL(Math.abs(p.net))} (Borçlu)`;
+                else netStr = `0,00 ₺ (Ödeşmiş)`;
+
+                lines.push(`• ${p.name}: Ödediği ${formatTL(p.paid)} | Payı ${formatTL(p.share)} | Net: ${netStr}`);
+            });
+
+            const summaryText = lines.join('\n');
+
+            const textArea = document.createElement('textarea');
+            textArea.value = summaryText;
+            textArea.style.position = 'fixed';
+            textArea.style.left = '-9999px';
+            textArea.style.top = '0';
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+
+            try {
+                const successful = document.execCommand('copy');
+                if (successful) {
+                    showToast('Kopyalandı! WhatsApp grubuna yapıştırabilirsiniz.');
+                } else {
+                    showToast('Kopyalama başarısız oldu.', 'error');
+                }
+            } catch (err) {
+                showToast('Panoya kopyalanırken bir hata oluştu.', 'error');
+            }
+
+            document.body.removeChild(textArea);
+        }
+
+        // Olay Dinleyicilerini Başlat
+        document.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            renderAll();
+
+            // 1. Kişi Ekleme Formu
+            document.getElementById('add-participant-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const input = document.getElementById('participant-name-input');
+                addParticipant(input.value);
+                input.value = '';
+                input.focus();
+            });
+
+            // 2. Harcama Ekleme Formu
+            document.getElementById('add-expense-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const descInput = document.getElementById('expense-desc');
+                const amountInput = document.getElementById('expense-amount');
+                const payerSelect = document.getElementById('expense-payer');
+
+                const checkedBoxes = document.querySelectorAll('input[name="split-participant"]:checked');
+                const splitBetweenIds = Array.from(checkedBoxes).map(cb => cb.value);
+
+                const amount = parseFloat(amountInput.value);
+
+                if (!descInput.value.trim()) {
+                    showToast('Lütfen harcama açıklaması girin.', 'error');
+                    descInput.focus();
+                    return;
+                }
+
+                if (isNaN(amount) || amount <= 0) {
+                    showToast('Lütfen 0\'dan büyük geçerli bir tutar girin.', 'error');
+                    amountInput.focus();
+                    return;
+                }
+
+                if (splitBetweenIds.length === 0) {
+                    showToast('Harcamaya en az 1 kişi dahil edilmelidir.', 'error');
+                    return;
+                }
+
+                addExpense(descInput.value, amount, payerSelect.value, splitBetweenIds);
+
+                descInput.value = '';
+                amountInput.value = '';
+                document.querySelectorAll('input[name="split-participant"]').forEach(cb => cb.checked = true);
+                updateToggleAllButtonText();
+                descInput.focus();
+            });
+
+            // Tümünü Seç / Kaldır Butonu
+            document.getElementById('btn-toggle-all-split').addEventListener('click', () => {
+                const checkboxes = document.querySelectorAll('input[name="split-participant"]');
+                const allChecked = Array.from(checkboxes).every(cb => cb.checked);
+                checkboxes.forEach(cb => cb.checked = !allChecked);
+                updateToggleAllButtonText();
+            });
+
+            // Checkbox değişimlerini dinle
+            document.getElementById('split-checkboxes-container').addEventListener('change', () => {
+                updateToggleAllButtonText();
+            });
+
+            // Örnek Tatil Yükle Butonu
+            document.getElementById('btn-load-sample').addEventListener('click', () => {
+                if (state.participants.length > 0 || state.expenses.length > 0) {
+                    openConfirmModal(
+                        'Örnek Veriler Yüklensin mi?',
+                        'Mevcut listenizin üzerine örnek tatil verileri (Ahmet, Ayşe, Mehmet, Zeynep) yüklenecek.',
+                        loadSampleData
+                    );
+                } else {
+                    loadSampleData();
+                }
+            });
+
+            // Tümünü Sıfırla Butonu
+            document.getElementById('btn-reset-all').addEventListener('click', () => {
+                if (state.participants.length === 0 && state.expenses.length === 0) {
+                    showToast('Temizlenecek veri zaten yok.', 'error');
+                    return;
+                }
+
+                openConfirmModal(
+                    'Tüm Veriler Silinsin mi?',
+                    'Eklenen tüm kişiler ve harcama kayıtları kalıcı olarak temizlenecek. Bu işlem geri alınamaz.',
+                    () => {
+                        state = { participants: [], expenses: [] };
+                        saveState();
+                        renderAll();
+                        showToast('Tüm veriler sıfırlandı.');
+                    }
+                );
+            });
+
+            // Tek Tıkla Hesaplama ve Kaydırma Butonu
+            document.getElementById('btn-calculate-scroll').addEventListener('click', () => {
+                renderSettlements();
+                const settlementSection = document.getElementById('settlement-section');
+                settlementSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+                settlementSection.classList.remove('highlight-result');
+                void settlementSection.offsetWidth;
+                settlementSection.classList.add('highlight-result');
+
+                if (state.expenses.length > 0) {
+                    showToast('Hesaplaşma planı güncellendi!');
+                }
+            });
+
+            // WhatsApp / Panoya Kopyala Butonu
+            document.getElementById('btn-share-summary').addEventListener('click', copySummaryToClipboard);
+        });
+    </script>
+</body>
+</html>
