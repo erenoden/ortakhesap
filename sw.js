@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ortak-hesap-v2';
+const CACHE_NAME = 'ortak-hesap-v3';
 const FILES_TO_CACHE = [
   './',
   './index.html',

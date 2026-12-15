@@ -1,13 +1,15 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="tr" class="bg-light-surface dark:bg-dark-surface">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Ortak Hesap — Masraf ve Hesap Bölüştürücü</title>
   <link rel="icon" type="image/png" href="./favicon.png">
   <link rel="apple-touch-icon" href="./favicon.png">
   <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#FAF8FF" id="meta-theme-color">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
@@ -17,8 +19,16 @@
     (function () {
       try {
         var savedTheme = localStorage.getItem('ortak_hesap_theme');
-        if (savedTheme === 'dark') {
+        var isDark = savedTheme === 'dark';
+        if (isDark) {
           document.documentElement.classList.add('dark');
+          document.documentElement.style.backgroundColor = '#11131B';
+          document.documentElement.style.colorScheme = 'dark';
+          var meta = document.getElementById('meta-theme-color');
+          if (meta) meta.setAttribute('content', '#11131B');
+        } else {
+          document.documentElement.style.backgroundColor = '#FAF8FF';
+          document.documentElement.style.colorScheme = 'light';
         }
       } catch (e) {}
     })();
@@ -196,7 +206,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 <body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased transition-colors duration-200">
   <div class="min-h-screen flex flex-col bg-light-surface dark:bg-dark-surface pb-gutter-xl">
     <!-- Top Header -->
-    <header class="sticky top-0 z-30 bg-light-surface/95 dark:bg-dark-surface/95 backdrop-blur-md border-b border-light-outline-variant/40 dark:border-dark-outline-variant/40">
+    <header style="padding-top: env(safe-area-inset-top);" class="sticky top-0 z-30 bg-light-surface/95 dark:bg-dark-surface/95 backdrop-blur-md border-b border-light-outline-variant/40 dark:border-dark-outline-variant/40">
       <div class="max-w-3xl mx-auto px-page-margin py-gutter-md flex flex-col sm:flex-row sm:items-center sm:justify-between gap-gutter-md">
         <div class="flex items-center justify-between gap-gutter-md">
           <div class="flex items-center gap-gutter-md">
@@ -448,9 +458,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       function syncThemeUI() {
         const isDark = document.documentElement.classList.contains('dark');
+        const bgColor = isDark ? '#11131B' : '#FAF8FF';
+        document.documentElement.style.backgroundColor = bgColor;
+        document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+        if (document.body) {
+          document.body.style.backgroundColor = bgColor;
+        }
         const metaTheme = document.getElementById('meta-theme-color');
         if (metaTheme) {
-          metaTheme.setAttribute('content', isDark ? '#11131B' : '#FAF8FF');
+          metaTheme.setAttribute('content', bgColor);
         }
         document.querySelectorAll('.theme-icon').forEach(function (icon) {
           icon.textContent = isDark ? 'light_mode' : 'dark_mode';
