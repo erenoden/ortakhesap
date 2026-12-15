@@ -1,22 +1,20 @@
 {
-  "name": "MailPro — Kurumsal İngilizce E-Posta Asistanı",
-  "short_name": "MailPro",
-  "description": "Türkçe notları kurumsal İngilizce e-postalara dönüştüren tarayıcı tabanlı asistan.",
+  "name": "Ortak Hesap",
+  "short_name": "Ortak Hesap",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#f8fafc",
-  "theme_color": "#059669",
+  "background_color": "#11131B",
+  "theme_color": "#11131B",
   "icons": [
     {
-      "src": "./icon-180.png",
-      "sizes": "180x180",
+      "src": "./favicon.png",
+      "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "./icon-512.png",
+      "src": "./favicon.png",
       "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
+      "type": "image/png"
     }
   ]
 }

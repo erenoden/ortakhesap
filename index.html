@@ -1,383 +1,940 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="tr" class="bg-light-surface dark:bg-dark-surface">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#059669" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="MailPro" />
-  <title>MailPro — Kurumsal İngilizce E-Posta Asistanı</title>
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png" />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Ortak Hesap — Masraf ve Hesap Bölüştürücü</title>
+  <link rel="icon" type="image/png" href="./favicon.png">
+  <link rel="apple-touch-icon" href="./favicon.png">
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#FAF8FF" id="meta-theme-color">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      });
+    }
+    (function () {
+      try {
+        var savedTheme = localStorage.getItem('ortak_hesap_theme');
+        var isDark = savedTheme === 'dark';
+        if (isDark) {
+          document.documentElement.classList.add('dark');
+          document.documentElement.style.backgroundColor = '#11131B';
+          document.documentElement.style.colorScheme = 'dark';
+          var meta = document.getElementById('meta-theme-color');
+          if (meta) meta.setAttribute('content', '#11131B');
+        } else {
+          document.documentElement.style.backgroundColor = '#FAF8FF';
+          document.documentElement.style.colorScheme = 'light';
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#146C43',
+        'on-success': '#FFFFFF',
+        'success-container': '#D1FADF',
+        'on-success-container': '#0A462B',
+        'warning': '#9A5B00',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF0C7',
+        'on-warning-container': '#5C3600',
+        'light-primary': '#004369',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#005B8D',
+        'light-on-primary-container': '#A1D1FF',
+        'light-secondary': '#5D5B7D',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#DAD6FE',
+        'light-on-secondary-container': '#5E5B7E',
+        'light-tertiary': '#633300',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#844703',
+        'light-on-tertiary-container': '#FFBF8D',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF8FF',
+        'light-on-background': '#191B23',
+        'light-surface': '#FAF8FF',
+        'light-surface-dim': '#D8D9E5',
+        'light-surface-bright': '#FAF8FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F2F3FE',
+        'light-surface-container': '#ECEDF9',
+        'light-surface-container-high': '#E7E7F3',
+        'light-surface-container-highest': '#E1E2ED',
+        'light-on-surface': '#191B23',
+        'light-surface-variant': '#DDE3EC',
+        'light-on-surface-variant': '#41474F',
+        'light-outline': '#717880',
+        'light-outline-variant': '#C0C7D0',
+        'light-inverse-surface': '#2E3039',
+        'light-inverse-on-surface': '#EFF0FC',
+        'light-inverse-primary': '#95CCFF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#95CCFF',
+        'dark-on-primary': '#003352',
+        'dark-primary-container': '#005B8D',
+        'dark-on-primary-container': '#A1D1FF',
+        'dark-secondary': '#C6C2EA',
+        'dark-on-secondary': '#2F2D4C',
+        'dark-secondary-container': '#4A4869',
+        'dark-on-secondary-container': '#BCB8DF',
+        'dark-tertiary': '#FFB77C',
+        'dark-on-tertiary': '#4D2600',
+        'dark-tertiary-container': '#844703',
+        'dark-on-tertiary-container': '#FFBF8D',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#11131B',
+        'dark-on-background': '#E1E2ED',
+        'dark-surface': '#11131B',
+        'dark-surface-dim': '#11131B',
+        'dark-surface-bright': '#363942',
+        'dark-surface-container-lowest': '#0B0E16',
+        'dark-surface-container-low': '#191B23',
+        'dark-surface-container': '#1D1F28',
+        'dark-surface-container-high': '#272A32',
+        'dark-surface-container-highest': '#32343D',
+        'dark-on-surface': '#E1E2ED',
+        'dark-surface-variant': '#41474F',
+        'dark-on-surface-variant': '#C0C7D0',
+        'dark-outline': '#8B919A',
+        'dark-outline-variant': '#41474F',
+        'dark-inverse-surface': '#E1E2ED',
+        'dark-inverse-on-surface': '#2E3039',
+        'dark-inverse-primary': '#156395',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '14px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Recursive"', 'sans-serif'],
+        'headline': ['"Recursive"', 'sans-serif'],
+        'title': ['"Recursive"', 'sans-serif'],
+        'body': ['"Fredoka"', 'sans-serif'],
+        'label': ['"Fredoka"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Recursive:wght@500;600;700&family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
   <style>
-    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
-    .custom-scrollbar::-webkit-scrollbar { width: 6px; }
-    .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
-    .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    html {
+      scroll-behavior: smooth;
+    }
+    input[type="text"],
+    input[type="number"],
+    input[type="email"],
+    input[type="tel"],
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
+    [hidden] { display: none !important; }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col selection:bg-emerald-100 selection:text-emerald-900">
-
-  <header class="bg-white border-b border-slate-200/80 sticky top-0 z-30">
-    <div class="max-w-3xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-sm shadow-emerald-600/20">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-        </div>
-        <div>
-          <h1 class="font-bold text-slate-900 text-base sm:text-lg leading-tight tracking-tight">MailPro</h1>
-          <p class="text-xs text-slate-500">Kurumsal İngilizce E-Posta Asistanı</p>
-        </div>
-      </div>
-
-      <button id="openSettingsBtn" class="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all border">
-        <span id="apiStatusDot" class="w-2 h-2 rounded-full"></span>
-        <span id="apiStatusText">API Ayarları</span>
-      </button>
-    </div>
-  </header>
-
-  <main class="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-6 space-y-5">
-
-    <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6 space-y-4">
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-        <div>
-          <label for="recipientInput" class="block text-xs font-semibold text-slate-600 mb-1.5">Alıcı Hitabı (İsteğe Bağlı)</label>
-          <input id="recipientInput" type="text" placeholder="Örn: Asano-san, Marie, Dear Sir/Madam"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15 transition-all" />
-        </div>
-
-        <div>
-          <label for="toneSelect" class="block text-xs font-semibold text-slate-600 mb-1.5">Yazışma Tonu</label>
-          <select id="toneSelect"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 focus:outline-none focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15 transition-all">
-            <option value="formal_audit">Çok Resmi (Denetim / Sertifikasyon / Kurum)</option>
-            <option value="polite_reminder">Nazik Hatırlatma & Takip (Müşteri / Üretici)</option>
-            <option value="concise_team">Kısa ve Net (Uluslararası Ekip İçi)</option>
-            <option value="apology_delay">Gecikme / Düzeltme Bilgilendirmesi</option>
-          </select>
-        </div>
-      </div>
-
-      <div>
-        <div class="flex items-center justify-between mb-1.5">
-          <label for="turkishInput" class="block text-xs font-semibold text-slate-600">Türkçe Mesajın veya Notun</label>
-          <button id="clearInputBtn" type="button" class="text-xs text-slate-400 hover:text-slate-600 font-medium transition-colors">Temizle</button>
-        </div>
-        <textarea id="turkishInput" rows="4" placeholder="Örn: Eksik kalan izlenebilirlik belgelerini Cuma günü mesai bitimine kadar paylaşabilirseniz sertifika onay sürecini başlatabiliriz."
-          class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15 transition-all resize-y"></textarea>
-      </div>
-
-      <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
-        <span class="text-[11px] font-medium text-slate-400 mr-1">Hızlı Örnek:</span>
-        <button type="button" data-sample="Eksik belgeleri Cuma gününe kadar iletmenizi rica ederiz, aksi halde dosya incelemesini beklemeye alacağız." class="sample-chip text-[11px] px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 font-medium transition-colors">Eksik Evrak</button>
-        <button type="button" data-sample="Ekteki COI taslağını kontrol edip onayınızı paylaşabilir misiniz?" class="sample-chip text-[11px] px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 font-medium transition-colors">COI Onayı</button>
-        <button type="button" data-sample="Denetim planı ve tarihleriyle ilgili geri dönüşünüzü bekliyoruz." class="sample-chip text-[11px] px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 font-medium transition-colors">Denetim Tarihi</button>
-      </div>
-
-      <button id="generateBtn" type="button"
-        class="w-full py-3.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-semibold text-sm shadow-sm shadow-emerald-600/20 flex items-center justify-center gap-2 transition-all disabled:opacity-60 disabled:cursor-not-allowed">
-        <svg id="btnIcon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
-        <span id="btnText">İngilizce Maile Dönüştür</span>
-      </button>
-    </section>
-
-    <div id="errorBox" class="hidden rounded-2xl bg-rose-50 border border-rose-200 p-4 text-xs text-rose-700 flex items-start gap-2.5">
-      <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0 mt-0.5 text-rose-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-      <div id="errorText" class="leading-relaxed"></div>
-    </div>
-
-    <section id="resultSection" class="hidden bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden transition-all">
-      <div class="bg-slate-50/80 border-b border-slate-200/80 px-5 py-3.5 flex items-center justify-between gap-2">
-        <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 flex items-center gap-1.5">
-          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-          Hazırlanan E-Posta
-        </span>
-        <div class="flex items-center gap-2">
-          <button id="copyAllBtn" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors flex items-center gap-1.5">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
-            <span id="copyAllText">Tümünü Kopyala</span>
-          </button>
-          <a id="mailtoLink" href="#" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold transition-colors">
-            Mail Uygulamasında Aç
-          </a>
-        </div>
-      </div>
-
-      <div class="p-5 sm:p-6 space-y-4">
-        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-3">
-          <div class="min-w-0">
-            <span class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Subject (Konu)</span>
-            <p id="outputSubject" class="text-sm font-semibold text-slate-900 mt-0.5 select-all"></p>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased transition-colors duration-200">
+  <div class="min-h-screen flex flex-col bg-light-surface dark:bg-dark-surface pb-gutter-xl">
+    <!-- Top Header -->
+    <header style="padding-top: env(safe-area-inset-top);" class="sticky top-0 z-30 bg-light-surface/95 dark:bg-dark-surface/95 backdrop-blur-md border-b border-light-outline-variant/40 dark:border-dark-outline-variant/40">
+      <div class="max-w-3xl mx-auto px-page-margin py-gutter-md flex flex-col sm:flex-row sm:items-center sm:justify-between gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-md">
+            <div class="w-10 h-10 rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">account_balance_wallet</span>
+            </div>
+            <div class="flex flex-col">
+              <h1 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface leading-tight">Ortak Hesap</h1>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">Tatil ve yemek masraflarını saniyeler içinde adilce bölüştürün.</p>
+            </div>
           </div>
-          <button id="copySubjectBtn" type="button" title="Konuyu Kopyala" class="shrink-0 p-2 rounded-lg text-slate-500 hover:text-emerald-700 hover:bg-emerald-50 transition-colors">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+
+          <!-- Mobil Tema Değiştirici -->
+          <button id="btn-theme-toggle-mobile" type="button" aria-label="Temayı değiştir" title="Açık / Koyu Tema" class="sm:hidden inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md theme-icon" aria-hidden="true">dark_mode</span>
           </button>
         </div>
 
-        <div>
-          <span class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">E-Posta Metni</span>
-          <div id="outputBody" class="p-4 rounded-xl bg-slate-50/70 border border-slate-200/80 text-sm text-slate-800 whitespace-pre-line leading-relaxed select-all"></div>
-        </div>
-
-        <div class="p-3.5 rounded-xl bg-emerald-50/60 border border-emerald-200/70">
-          <span class="block text-[11px] font-bold text-emerald-800 mb-1">Türkçe Anlam Kontrolü</span>
-          <p id="outputBackTranslation" class="text-xs text-emerald-900/90 leading-relaxed"></p>
-        </div>
-      </div>
-    </section>
-
-  </main>
-
-  <footer class="max-w-3xl w-full mx-auto px-4 sm:px-6 py-5 text-center text-xs text-slate-400">
-    API anahtarınız yalnızca bu tarayıcının yerel hafızasında saklanır; GitHub veya harici sunuculara gönderilmez.
-  </footer>
-
-  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-md w-full p-6 space-y-4">
-      <div class="flex items-center justify-between">
-        <h2 class="text-base font-bold text-slate-900">API ve İmza Ayarları</h2>
-        <button id="closeSettingsBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
-      </div>
-
-      <div class="space-y-3">
-        <div>
-          <label for="apiKeyInput" class="block text-xs font-semibold text-slate-700 mb-1">Google Gemini API Anahtarı</label>
-          <input id="apiKeyInput" type="password" placeholder="AIzaSy..."
-            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 focus:outline-none focus:bg-white focus:border-emerald-500" />
-          <p class="text-[11px] text-slate-500 mt-1.5 leading-relaxed">
-            Anahtarınız <code class="bg-slate-100 px-1 rounded">localStorage</code> içinde sadece cihazınızda tutulur.
-          </p>
-        </div>
-
-        <div>
-          <label for="signatureInput" class="block text-xs font-semibold text-slate-700 mb-1">Varsayılan Kapanış İmzası (İsteğe Bağlı)</label>
-          <textarea id="signatureInput" rows="3" placeholder="Best regards,&#10;Eren Öden"
-            class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800 focus:outline-none focus:bg-white focus:border-emerald-500"></textarea>
+        <div class="grid grid-cols-2 sm:flex items-center gap-gutter-sm">
+          <button id="btn-load-sample" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-xs bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container hover:bg-light-surface-container-highest dark:hover:bg-dark-surface-container-highest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-secondary dark:focus-visible:ring-dark-secondary rounded-full px-gutter-lg py-gutter-sm transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">luggage</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Örnek Tatil</span>
+          </button>
+          <button id="btn-reset-all" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-xs bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container hover:bg-light-surface-container-highest dark:hover:bg-dark-surface-container-highest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-error dark:focus-visible:ring-dark-error rounded-full px-gutter-lg py-gutter-sm transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">delete_sweep</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Sıfırla</span>
+          </button>
+          <button id="btn-theme-toggle" type="button" aria-label="Temayı değiştir" title="Açık / Koyu Tema" class="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md theme-icon" aria-hidden="true">dark_mode</span>
+          </button>
         </div>
       </div>
+    </header>
 
-      <div class="flex items-center justify-between pt-2 gap-2">
-        <button id="deleteKeyBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 transition-colors">
-          Anahtarı Sil
-        </button>
-        <button id="saveSettingsBtn" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition-colors">
-          Kaydet
-        </button>
+    <!-- Main Content -->
+    <main class="flex-1 w-full max-w-3xl mx-auto px-page-margin pt-gutter-lg flex flex-col gap-gutter-xl">
+
+      <!-- Section 1: Gruptaki Kişiler -->
+      <section aria-label="Gruptaki Kişiler">
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface rounded-lg p-gutter-lg sm:p-gutter-xl border border-light-outline-variant/40 dark:border-dark-outline-variant/40 w-full flex flex-col gap-gutter-md">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-title-lg text-light-primary dark:text-dark-primary" aria-hidden="true">group</span>
+              <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface">Gruptaki Kişiler</h2>
+            </div>
+            <span id="participant-count-badge" data-design-text-token="label-md" class="font-label text-label-md bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant px-gutter-md py-gutter-xs rounded-full tabular-nums">0 Kişi</span>
+          </header>
+
+          <form id="add-participant-form" class="flex items-center gap-gutter-sm">
+            <input type="text" id="participant-name-input" placeholder="İsim girin (ör. Ahmet, Ayşe...)" maxlength="30" autocomplete="off" class="flex-1 min-w-0 rounded-DEFAULT border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container px-gutter-md py-gutter-sm font-body text-body-lg text-light-on-surface dark:text-dark-on-surface placeholder-light-on-surface-variant dark:placeholder-dark-on-surface-variant focus:border-light-primary dark:focus:border-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary">
+            <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="submit" class="inline-flex items-center justify-center gap-gutter-xs bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-primary-container dark:hover:bg-dark-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary rounded-full px-gutter-lg py-gutter-sm shrink-0 transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">person_add</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Ekle</span>
+            </button>
+          </form>
+
+          <div id="participants-list" class="flex flex-wrap gap-gutter-sm"></div>
+        </article>
+      </section>
+
+      <!-- Section 2: Harcama Ekle -->
+      <section aria-label="Harcama Ekle">
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface rounded-lg p-gutter-lg sm:p-gutter-xl border border-light-outline-variant/40 dark:border-dark-outline-variant/40 w-full flex flex-col gap-gutter-md">
+          <header class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-title-lg text-light-primary dark:text-dark-primary" aria-hidden="true">add_card</span>
+            <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface">Harcama Ekle</h2>
+          </header>
+
+          <div id="no-participants-warning" class="bg-warning-container text-on-warning-container rounded-DEFAULT p-gutter-md flex items-center gap-gutter-sm hidden" hidden>
+            <span class="material-symbols-outlined text-title-lg shrink-0" aria-hidden="true">info</span>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-pretty">Harcama ekleyebilmek için önce yukarıdan gruba en az 2 kişi ekleyin veya Örnek Tatil butonunu kullanın.</p>
+          </div>
+
+          <form id="add-expense-form" class="flex flex-col gap-gutter-md">
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-gutter-md">
+              <div class="sm:col-span-7 flex flex-col gap-gutter-xs">
+                <label for="expense-desc" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Harcama Açıklaması</label>
+                <input type="text" id="expense-desc" placeholder="Örn: Akşam Yemeği, Yakıt, Müze..." maxlength="50" required class="w-full rounded-DEFAULT border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container px-gutter-md py-gutter-sm font-body text-body-lg text-light-on-surface dark:text-dark-on-surface placeholder-light-on-surface-variant dark:placeholder-dark-on-surface-variant focus:border-light-primary dark:focus:border-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary">
+              </div>
+              <div class="sm:col-span-5 flex flex-col gap-gutter-xs">
+                <label for="expense-amount" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Tutar (₺)</label>
+                <input type="number" id="expense-amount" placeholder="0,00" step="0.01" min="0.01" inputmode="decimal" required class="w-full rounded-DEFAULT border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container px-gutter-md py-gutter-sm font-mono text-body-lg text-light-on-surface dark:text-dark-on-surface tabular-nums placeholder-light-on-surface-variant dark:placeholder-dark-on-surface-variant focus:border-light-primary dark:focus:border-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary">
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="expense-payer" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Kim Ödedi?</label>
+              <select id="expense-payer" class="w-full rounded-DEFAULT border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container px-gutter-md py-gutter-sm font-body text-body-lg text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary"></select>
+            </div>
+
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Kimler Bu Harcamaya Dahil?</span>
+                <button type="button" id="btn-toggle-all-split" data-component-id="chip-action" data-component-type="chip" data-component-variant="action" class="inline-flex items-center gap-gutter-xs bg-light-surface-container dark:bg-dark-surface-container text-light-primary dark:text-dark-primary hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high rounded-full px-gutter-md py-gutter-xs transition-colors duration-state-change ease-state-change">
+                  <span data-design-text-token="label-md" class="font-label text-label-md">Tümünü Kaldır</span>
+                </button>
+              </div>
+              <div id="split-checkboxes-container" class="grid grid-cols-2 sm:grid-cols-4 gap-gutter-sm"></div>
+            </div>
+
+            <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full inline-flex items-center justify-center gap-gutter-xs bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-primary-container dark:hover:bg-dark-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary rounded-full px-gutter-xl py-gutter-md transition-colors duration-state-change ease-state-change shadow-sm">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Harcamayı Ekle</span>
+            </button>
+          </form>
+        </article>
+      </section>
+
+      <!-- Section 3: Harcama Listesi & Özet -->
+      <section aria-label="Harcama Listesi">
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface rounded-lg p-gutter-lg sm:p-gutter-xl border border-light-outline-variant/40 dark:border-dark-outline-variant/40 w-full flex flex-col gap-gutter-md">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-title-lg text-light-primary dark:text-dark-primary" aria-hidden="true">receipt_long</span>
+              <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface">Harcama Listesi</h2>
+            </div>
+            <span id="expense-count-badge" data-design-text-token="label-md" class="font-label text-label-md bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant px-gutter-md py-gutter-xs rounded-full tabular-nums">0 Kayıt</span>
+          </header>
+
+          <div class="grid grid-cols-2 gap-gutter-sm bg-light-surface-container-low dark:bg-dark-surface-container rounded-md p-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Toplam Harcama</span>
+              <span id="total-group-spend" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums">0,00 ₺</span>
+            </div>
+            <div class="flex flex-col gap-gutter-xs border-l border-light-outline-variant/60 dark:border-dark-outline-variant/60 pl-gutter-md">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Kişi Başı Ort.</span>
+              <span id="average-per-person" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-primary dark:text-dark-primary tabular-nums">0,00 ₺</span>
+            </div>
+          </div>
+
+          <div id="expenses-list" class="flex flex-col gap-gutter-sm"></div>
+        </article>
+      </section>
+
+      <!-- Section 4: Hesaplaşma ve Transfer Planı -->
+      <section id="settlement-section" aria-label="Hesaplaşma ve Transfer Planı" class="scroll-mt-24">
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface rounded-lg p-gutter-lg sm:p-gutter-xl border border-light-outline-variant/40 dark:border-dark-outline-variant/40 w-full flex flex-col gap-gutter-lg">
+          <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-title-lg text-light-primary dark:text-dark-primary" aria-hidden="true">swap_horiz</span>
+              <div class="flex flex-col">
+                <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface">Hesaplaşma Planı</h2>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">En az sayıda transfer ile sadeleştirilmiş sonuçlar</p>
+              </div>
+            </div>
+
+            <button id="btn-share-summary" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-xs bg-success text-on-success hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-success rounded-full px-gutter-lg py-gutter-sm shrink-0 transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">content_copy</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md">Özeti Kopyala</span>
+            </button>
+          </header>
+
+          <div class="flex flex-col gap-gutter-sm">
+            <h3 data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant">Yapılacak Transferler</h3>
+            <div id="transfers-list" class="flex flex-col gap-gutter-sm"></div>
+          </div>
+
+          <div class="border-t border-light-outline-variant/50 dark:border-dark-outline-variant/50 pt-gutter-md flex flex-col gap-gutter-sm">
+            <h3 data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant">Kişi Bazlı Bakiye Özeti</h3>
+            <div id="balances-list" class="flex flex-col gap-gutter-sm"></div>
+          </div>
+        </article>
+      </section>
+
+    </main>
+
+    <footer class="max-w-3xl mx-auto px-page-margin pt-gutter-xl text-center">
+      <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Verileriniz yalnızca tarayıcınızda saklanır.</p>
+    </footer>
+
+    <!-- Confirm Modal -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-light-scrim/40 dark:bg-dark-scrim/60 backdrop-blur-xs p-page-margin" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface rounded-lg max-w-sm w-full p-gutter-xl shadow-xl border border-light-outline-variant/40 dark:border-dark-outline-variant/40 flex flex-col gap-gutter-md">
+        <div class="w-11 h-11 rounded-md bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container flex items-center justify-center">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">warning</span>
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <h3 id="modal-title" data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface">Tüm Veriler Silinsin mi?</h3>
+          <p id="modal-desc" data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">Eklenen tüm kişiler ve harcama kayıtları temizlenecek.</p>
+        </div>
+        <div class="grid grid-cols-2 gap-gutter-sm pt-gutter-xs">
+          <button id="modal-cancel" type="button" class="rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface py-gutter-sm px-gutter-lg font-label text-label-lg hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-highest">
+            <span data-design-text-token="label-lg">Vazgeç</span>
+          </button>
+          <button id="modal-confirm" type="button" class="rounded-full bg-light-error dark:bg-dark-error text-light-on-error dark:text-dark-on-error py-gutter-sm px-gutter-lg font-label text-label-lg hover:opacity-95">
+            <span data-design-text-token="label-lg">Onayla</span>
+          </button>
+        </div>
       </div>
+    </div>
+
+    <!-- Status Toast -->
+    <div id="status-toast" class="fixed bottom-gutter-lg inset-x-page-margin max-w-md mx-auto z-50 bg-light-inverse-surface dark:bg-dark-inverse-surface text-light-inverse-on-surface dark:text-dark-inverse-on-surface rounded-md px-gutter-lg py-gutter-md shadow-lg hidden" hidden role="status">
+      <p id="status-toast-text" data-design-text-token="body-md" class="font-body text-body-md">İşlem tamamlandı.</p>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = 'mailpro_gemini_api_key';
-    const SIGNATURE_KEY = 'mailpro_user_signature';
+    (function () {
+      const STORAGE_KEY = 'ortak_hesap_data_v1';
+      const THEME_KEY = 'ortak_hesap_theme';
+      let state = { participants: [], expenses: [] };
 
-    const els = {
-      openSettingsBtn: document.getElementById('openSettingsBtn'),
-      closeSettingsBtn: document.getElementById('closeSettingsBtn'),
-      settingsModal: document.getElementById('settingsModal'),
-      apiKeyInput: document.getElementById('apiKeyInput'),
-      signatureInput: document.getElementById('signatureInput'),
-      saveSettingsBtn: document.getElementById('saveSettingsBtn'),
-      deleteKeyBtn: document.getElementById('deleteKeyBtn'),
-      apiStatusDot: document.getElementById('apiStatusDot'),
-      apiStatusText: document.getElementById('apiStatusText'),
-      recipientInput: document.getElementById('recipientInput'),
-      toneSelect: document.getElementById('toneSelect'),
-      turkishInput: document.getElementById('turkishInput'),
-      clearInputBtn: document.getElementById('clearInputBtn'),
-      generateBtn: document.getElementById('generateBtn'),
-      btnText: document.getElementById('btnText'),
-      errorBox: document.getElementById('errorBox'),
-      errorText: document.getElementById('errorText'),
-      resultSection: document.getElementById('resultSection'),
-      outputSubject: document.getElementById('outputSubject'),
-      outputBody: document.getElementById('outputBody'),
-      outputBackTranslation: document.getElementById('outputBackTranslation'),
-      copyAllBtn: document.getElementById('copyAllBtn'),
-      copyAllText: document.getElementById('copyAllText'),
-      copySubjectBtn: document.getElementById('copySubjectBtn'),
-      mailtoLink: document.getElementById('mailtoLink')
-    };
-
-    function updateApiStatus() {
-      const key = localStorage.getItem(STORAGE_KEY);
-      if (key && key.trim().length > 10) {
-        els.openSettingsBtn.className = 'flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all border bg-emerald-50/70 border-emerald-200 text-emerald-800 hover:bg-emerald-100/70';
-        els.apiStatusDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
-        els.apiStatusText.textContent = 'API Hazır';
-      } else {
-        els.openSettingsBtn.className = 'flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all border bg-amber-50 border-amber-200 text-amber-800 hover:bg-amber-100';
-        els.apiStatusDot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-pulse';
-        els.apiStatusText.textContent = 'API Anahtarı Gerekli';
-      }
-    }
-
-    function openModal() {
-      els.apiKeyInput.value = localStorage.getItem(STORAGE_KEY) || '';
-      els.signatureInput.value = localStorage.getItem(SIGNATURE_KEY) || 'Best regards,\nEren Öden';
-      els.settingsModal.classList.remove('hidden');
-    }
-
-    function closeModal() {
-      els.settingsModal.classList.add('hidden');
-    }
-
-    els.openSettingsBtn.addEventListener('click', openModal);
-    els.closeSettingsBtn.addEventListener('click', closeModal);
-    els.settingsModal.addEventListener('click', (e) => {
-      if (e.target === els.settingsModal) closeModal();
-    });
-
-    els.saveSettingsBtn.addEventListener('click', () => {
-      const val = els.apiKeyInput.value.trim();
-      const sig = els.signatureInput.value.trim();
-      if (val) {
-        localStorage.setItem(STORAGE_KEY, val);
-      }
-      localStorage.setItem(SIGNATURE_KEY, sig);
-      updateApiStatus();
-      closeModal();
-    });
-
-    els.deleteKeyBtn.addEventListener('click', () => {
-      localStorage.removeItem(STORAGE_KEY);
-      els.apiKeyInput.value = '';
-      updateApiStatus();
-      closeModal();
-    });
-
-    els.clearInputBtn.addEventListener('click', () => {
-      els.turkishInput.value = '';
-      els.turkishInput.focus();
-    });
-
-    document.querySelectorAll('.sample-chip').forEach(btn => {
-      btn.addEventListener('click', () => {
-        els.turkishInput.value = btn.getAttribute('data-sample');
-        els.turkishInput.focus();
+      const currencyFormatter = new Intl.NumberFormat('tr-TR', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
       });
-    });
 
-    function showError(msg) {
-      els.errorText.textContent = msg;
-      els.errorBox.classList.remove('hidden');
-    }
-
-    function hideError() {
-      els.errorBox.classList.add('hidden');
-    }
-
-    els.generateBtn.addEventListener('click', async () => {
-      hideError();
-      const apiKey = (localStorage.getItem(STORAGE_KEY) || '').trim();
-      if (!apiKey) {
-        openModal();
-        showError('Devam etmek için önce Google AI Studio üzerinden aldığınız Gemini API anahtarını girmelisiniz.');
-        return;
+      function formatTL(amount) {
+        const clean = Math.abs(amount) < 0.005 ? 0 : amount;
+        return currencyFormatter.format(clean) + ' ₺';
       }
 
-      const turkishText = els.turkishInput.value.trim();
-      if (!turkishText) {
-        showError('Lütfen İngilizce e-postaya dönüştürmek istediğiniz Türkçe metni yazın.');
-        return;
+      function escapeHTML(str) {
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
       }
 
-      const recipient = els.recipientInput.value.trim();
-      const tone = els.toneSelect.value;
-      const savedSignature = (localStorage.getItem(SIGNATURE_KEY) || '').trim();
+      function getInitials(name) {
+        const parts = name.trim().split(/\s+/);
+        if (parts.length === 1) return parts[0].slice(0, 2).toLocaleUpperCase('tr-TR');
+        return (parts[0][0] + parts[parts.length - 1][0]).toLocaleUpperCase('tr-TR');
+      }
 
-      const toneDescriptions = {
-        formal_audit: 'Highly formal, authoritative yet polite international business and certification/audit compliance English.',
-        polite_reminder: 'Polite, constructive, and professional follow-up or reminder English for clients or suppliers.',
-        concise_team: 'Clear, concise, and professional internal corporate English for international colleagues.',
-        apology_delay: 'Diplomatic, courteous, and solution-oriented corporate English addressing a delay or correction.'
-      };
+      function generateId() {
+        return Date.now().toString(36) + Math.random().toString(36).substring(2, 7);
+      }
 
-      const systemInstruction = `You are an executive bilingual corporate communication assistant specializing in international certification, audit, and business correspondence.
-Convert the user's Turkish note into a polished, natural, idiomatic English business email.
-Tone requirement: ${toneDescriptions[tone]}
-Recipient salutation hint: ${recipient ? recipient : 'Use an appropriate formal salutation (e.g., Dear Sir/Madam, or Dear Partner,)'}
-Signature instruction: ${savedSignature ? 'End the email with this exact signature block:\n' + savedSignature : 'End with an appropriate formal sign-off (e.g., Best regards,)'}
+      function saveState() {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
 
-Respond ONLY in valid JSON with this exact schema:
-{
-  "subject": "Concise professional English email subject line",
-  "body": "Full English email body including salutation and sign-off",
-  "backTranslation": "Accurate Turkish summary/back-translation of the generated English email so the user can verify the exact nuance"
-}`;
-
-      els.generateBtn.disabled = true;
-      els.btnText.textContent = 'Hazırlanıyor...';
-
-      try {
-        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
-        const response = await fetch(endpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: systemInstruction }] },
-            contents: [{ role: 'user', parts: [{ text: turkishText }] }],
-            generationConfig: {
-              temperature: 0.3,
-              responseMimeType: 'application/json'
+      function loadState() {
+        try {
+          const saved = window.localStorage.getItem(STORAGE_KEY);
+          if (saved !== null) {
+            const parsed = JSON.parse(saved);
+            if (Array.isArray(parsed.participants) && Array.isArray(parsed.expenses)) {
+              state = parsed;
+              return true;
             }
-          })
+          }
+        } catch (e) {}
+        return false;
+      }
+
+      function syncThemeUI() {
+        const isDark = document.documentElement.classList.contains('dark');
+        const bgColor = isDark ? '#11131B' : '#FAF8FF';
+        document.documentElement.style.backgroundColor = bgColor;
+        document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+        if (document.body) {
+          document.body.style.backgroundColor = bgColor;
+        }
+        const metaTheme = document.getElementById('meta-theme-color');
+        if (metaTheme) {
+          metaTheme.setAttribute('content', bgColor);
+        }
+        document.querySelectorAll('.theme-icon').forEach(function (icon) {
+          icon.textContent = isDark ? 'light_mode' : 'dark_mode';
+        });
+      }
+
+      function toggleTheme() {
+        const isDark = document.documentElement.classList.toggle('dark');
+        try {
+          window.localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+        } catch (e) {}
+        syncThemeUI();
+      }
+
+      function seedSampleData(silent) {
+        const p1 = { id: 'p_ahmet', name: 'Ahmet' };
+        const p2 = { id: 'p_ayse', name: 'Ayşe' };
+        const p3 = { id: 'p_mehmet', name: 'Mehmet' };
+        const p4 = { id: 'p_zeynep', name: 'Zeynep' };
+        state.participants = [p1, p2, p3, p4];
+        state.expenses = [
+          { id: 'e_1', description: 'Otel Konaklama (2 Gece)', amount: 6400.00, payerId: p1.id, splitBetweenIds: [p1.id, p2.id, p3.id, p4.id] },
+          { id: 'e_2', description: 'Sahil Restoran Akşam Yemeği', amount: 2400.00, payerId: p2.id, splitBetweenIds: [p1.id, p2.id, p3.id, p4.id] },
+          { id: 'e_3', description: 'Araç Yakıt (Gidiş-Dönüş)', amount: 1350.00, payerId: p3.id, splitBetweenIds: [p1.id, p2.id, p3.id] },
+          { id: 'e_4', description: 'Market & Kahvaltılık', amount: 850.00, payerId: p4.id, splitBetweenIds: [p1.id, p2.id, p3.id, p4.id] }
+        ];
+        saveState();
+        renderAll();
+        if (!silent) showToast('Örnek tatil masrafları yüklendi.');
+      }
+
+      let toastTimer;
+      function showToast(msg) {
+        const toast = document.getElementById('status-toast');
+        const text = document.getElementById('status-toast-text');
+        if (!toast || !text) return;
+        text.textContent = msg;
+        toast.classList.remove('hidden');
+        toast.removeAttribute('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toast.classList.add('hidden');
+          toast.setAttribute('hidden', '');
+        }, 2800);
+      }
+
+      function openConfirmModal(title, desc, onConfirm) {
+        const modal = document.getElementById('confirm-modal');
+        document.getElementById('modal-title').textContent = title;
+        document.getElementById('modal-desc').textContent = desc;
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        modal.removeAttribute('hidden');
+
+        const cancelBtn = document.getElementById('modal-cancel');
+        const confirmBtn = document.getElementById('modal-confirm');
+
+        function close() {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+          modal.setAttribute('hidden', '');
+          cancelBtn.onclick = null;
+          confirmBtn.onclick = null;
+        }
+        cancelBtn.onclick = close;
+        confirmBtn.onclick = function () { close(); onConfirm(); };
+      }
+
+      function calculateSettlements() {
+        const balancesMap = {};
+        state.participants.forEach(function (p, idx) {
+          balancesMap[p.id] = { id: p.id, name: p.name, index: idx, paid: 0, share: 0, net: 0 };
         });
 
-        const data = await response.json();
-        if (!response.ok) {
-          throw new Error(data.error?.message || 'API isteği başarısız oldu.');
+        let totalGroupSpend = 0;
+        state.expenses.forEach(function (exp) {
+          const amount = Number(exp.amount) || 0;
+          totalGroupSpend += amount;
+          if (balancesMap[exp.payerId]) balancesMap[exp.payerId].paid += amount;
+          const validSplits = exp.splitBetweenIds.filter(function (id) { return balancesMap[id]; });
+          if (validSplits.length > 0) {
+            const per = amount / validSplits.length;
+            validSplits.forEach(function (id) { balancesMap[id].share += per; });
+          }
+        });
+
+        const individualBalances = Object.values(balancesMap).map(function (item) {
+          item.net = item.paid - item.share;
+          return item;
+        });
+
+        const debtors = [];
+        const creditors = [];
+        individualBalances.forEach(function (person) {
+          if (person.net < -0.009) debtors.push({ id: person.id, name: person.name, amount: Math.abs(person.net) });
+          else if (person.net > 0.009) creditors.push({ id: person.id, name: person.name, amount: person.net });
+        });
+
+        const transfers = [];
+        while (debtors.length > 0 && creditors.length > 0) {
+          debtors.sort(function (a, b) { return b.amount - a.amount; });
+          creditors.sort(function (a, b) { return b.amount - a.amount; });
+          const d = debtors[0];
+          const c = creditors[0];
+          const amt = Math.min(d.amount, c.amount);
+          if (amt >= 0.01) {
+            transfers.push({ fromName: d.name, toName: c.name, amount: amt });
+          }
+          d.amount -= amt;
+          c.amount -= amt;
+          if (d.amount < 0.009) debtors.shift();
+          if (c.amount < 0.009) creditors.shift();
         }
 
-        const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (!rawText) throw new Error('Modelden boş yanıt döndü.');
-
-        const parsed = JSON.parse(rawText);
-        els.outputSubject.textContent = parsed.subject || '';
-        els.outputBody.textContent = parsed.body || '';
-        els.outputBackTranslation.textContent = parsed.backTranslation || '';
-
-        const mailtoHref = `mailto:?subject=${encodeURIComponent(parsed.subject || '')}&body=${encodeURIComponent(parsed.body || '')}`;
-        els.mailtoLink.setAttribute('href', mailtoHref);
-
-        els.resultSection.classList.remove('hidden');
-        els.resultSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      } catch (err) {
-        showError('Hata: ' + err.message);
-      } finally {
-        els.generateBtn.disabled = false;
-        els.btnText.textContent = 'İngilizce Maile Dönüştür';
+        return {
+          totalGroupSpend: totalGroupSpend,
+          averagePerPerson: state.participants.length > 0 ? totalGroupSpend / state.participants.length : 0,
+          individualBalances: individualBalances,
+          transfers: transfers
+        };
       }
-    });
 
-    els.copySubjectBtn.addEventListener('click', () => {
-      navigator.clipboard.writeText(els.outputSubject.textContent);
-    });
+      window.removeParticipantById = function (id) {
+        const person = state.participants.find(function (p) { return p.id === id; });
+        if (!person) return;
+        const isPayer = state.expenses.some(function (e) { return e.payerId === id; });
+        if (isPayer) {
+          showToast(person.name + ' adına kayıtlı harcamalar var. Önce onları silin.');
+          return;
+        }
+        state.expenses.forEach(function (exp) {
+          exp.splitBetweenIds = exp.splitBetweenIds.filter(function (pid) { return pid !== id; });
+        });
+        state.expenses = state.expenses.filter(function (exp) { return exp.splitBetweenIds.length > 0; });
+        state.participants = state.participants.filter(function (p) { return p.id !== id; });
+        saveState();
+        renderAll();
+        showToast(person.name + ' gruptan çıkarıldı.');
+      };
 
-    els.copyAllBtn.addEventListener('click', () => {
-      const fullText = `Subject: ${els.outputSubject.textContent}\n\n${els.outputBody.textContent}`;
-      navigator.clipboard.writeText(fullText).then(() => {
-        els.copyAllText.textContent = 'Kopyalandı!';
-        setTimeout(() => { els.copyAllText.textContent = 'Tümünü Kopyala'; }, 1800);
+      window.removeExpenseById = function (id) {
+        state.expenses = state.expenses.filter(function (e) { return e.id !== id; });
+        saveState();
+        renderAll();
+        showToast('Harcama silindi.');
+      };
+
+      function updateToggleAllButtonText() {
+        const checkboxes = document.querySelectorAll('input[name="split-participant"]');
+        const btn = document.getElementById('btn-toggle-all-split');
+        if (!btn || checkboxes.length === 0) return;
+        const allChecked = Array.from(checkboxes).every(function (cb) { return cb.checked; });
+        btn.querySelector('span').textContent = allChecked ? 'Tümünü Kaldır' : 'Tümünü Seç';
+      }
+
+      function renderParticipants() {
+        const listEl = document.getElementById('participants-list');
+        const badgeEl = document.getElementById('participant-count-badge');
+        const warningEl = document.getElementById('no-participants-warning');
+        const formEl = document.getElementById('add-expense-form');
+
+        badgeEl.textContent = state.participants.length + ' Kişi';
+
+        if (state.participants.length === 0) {
+          listEl.innerHTML = '<p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Henüz kimse eklenmedi. Yukarıdan isim ekleyerek başlayın.</p>';
+        } else {
+          listEl.innerHTML = state.participants.map(function (p) {
+            return (
+              '<span data-component-id="chip-input" data-component-type="chip" data-component-variant="input" class="inline-flex items-center gap-gutter-xs bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container rounded-full pl-gutter-xs pr-gutter-sm py-gutter-xs">' +
+                '<span class="w-6 h-6 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md flex items-center justify-center shrink-0">' + escapeHTML(getInitials(p.name)) + '</span>' +
+                '<span data-design-text-token="label-md" class="font-label text-label-md">' + escapeHTML(p.name) + '</span>' +
+                '<button type="button" onclick="removeParticipantById(\'' + p.id + '\')" aria-label="' + escapeHTML(p.name) + ' kişisini çıkar" class="inline-flex items-center justify-center w-5 h-5 rounded-full hover:bg-light-surface-container-highest dark:hover:bg-dark-surface-container-highest">' +
+                  '<span class="material-symbols-outlined text-body-sm" aria-hidden="true">close</span>' +
+                '</button>' +
+              '</span>'
+            );
+          }).join('');
+        }
+
+        if (state.participants.length < 2) {
+          warningEl.classList.remove('hidden');
+          warningEl.removeAttribute('hidden');
+          formEl.classList.add('hidden');
+          formEl.setAttribute('hidden', '');
+        } else {
+          warningEl.classList.add('hidden');
+          warningEl.setAttribute('hidden', '');
+          formEl.classList.remove('hidden');
+          formEl.removeAttribute('hidden');
+
+          const payerSelect = document.getElementById('expense-payer');
+          const prev = payerSelect.value;
+          payerSelect.innerHTML = state.participants.map(function (p) {
+            return '<option value="' + p.id + '">' + escapeHTML(p.name) + '</option>';
+          }).join('');
+          if (state.participants.some(function (p) { return p.id === prev; })) {
+            payerSelect.value = prev;
+          }
+
+          const boxContainer = document.getElementById('split-checkboxes-container');
+          boxContainer.innerHTML = state.participants.map(function (p) {
+            return (
+              '<label class="flex items-center gap-gutter-sm p-gutter-sm rounded-DEFAULT border border-light-outline-variant/60 dark:border-dark-outline-variant/60 bg-light-surface-container-low dark:bg-dark-surface-container hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high cursor-pointer select-none">' +
+                '<input type="checkbox" name="split-participant" value="' + p.id + '" checked class="w-4 h-4 rounded border-light-outline dark:border-dark-outline text-light-primary dark:text-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary">' +
+                '<span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface truncate">' + escapeHTML(p.name) + '</span>' +
+              '</label>'
+            );
+          }).join('');
+          updateToggleAllButtonText();
+        }
+      }
+
+      function renderExpenses() {
+        const listEl = document.getElementById('expenses-list');
+        const badgeEl = document.getElementById('expense-count-badge');
+        badgeEl.textContent = state.expenses.length + ' Kayıt';
+
+        if (state.expenses.length === 0) {
+          listEl.innerHTML = '<div class="rounded-DEFAULT border border-dashed border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg text-center"><p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Henüz harcama eklenmedi.</p></div>';
+          return;
+        }
+
+        const pMap = {};
+        state.participants.forEach(function (p) { pMap[p.id] = p.name; });
+
+        listEl.innerHTML = state.expenses.map(function (exp) {
+          const payerName = pMap[exp.payerId] || 'Bilinmeyen';
+          const splitNames = exp.splitBetweenIds.map(function (id) { return pMap[id]; }).filter(Boolean);
+          const splitText = splitNames.length === state.participants.length ? 'Herkes (' + splitNames.length + ' kişi)' : splitNames.join(', ');
+
+          return (
+            '<div class="bg-light-surface-container-low dark:bg-dark-surface-container rounded-DEFAULT p-gutter-md flex items-center justify-between gap-gutter-md">' +
+              '<div class="flex flex-col gap-gutter-xs min-w-0">' +
+                '<div class="flex items-center gap-gutter-sm flex-wrap">' +
+                  '<h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">' + escapeHTML(exp.description) + '</h3>' +
+                  '<span data-design-text-token="label-md" class="font-label text-label-md bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container px-gutter-sm py-gutter-xs rounded-full">Ödeyen: ' + escapeHTML(payerName) + '</span>' +
+                '</div>' +
+                '<p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Dahil: ' + escapeHTML(splitText) + '</p>' +
+              '</div>' +
+              '<div class="flex items-center gap-gutter-sm shrink-0">' +
+                '<span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface tabular-nums">' + formatTL(exp.amount) + '</span>' +
+                '<button type="button" onclick="removeExpenseById(\'' + exp.id + '\')" aria-label="Harcamayı sil" class="inline-flex items-center justify-center w-8 h-8 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-error-container dark:hover:bg-dark-error-container hover:text-light-on-error-container dark:hover:text-dark-on-error-container transition-colors duration-state-change">' +
+                  '<span class="material-symbols-outlined text-title-md" aria-hidden="true">delete</span>' +
+                '</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      function renderSettlements() {
+        const res = calculateSettlements();
+        document.getElementById('total-group-spend').textContent = formatTL(res.totalGroupSpend);
+        document.getElementById('average-per-person').textContent = formatTL(res.averagePerPerson);
+
+        const transfersEl = document.getElementById('transfers-list');
+        const balancesEl = document.getElementById('balances-list');
+
+        if (state.participants.length < 2 || state.expenses.length === 0) {
+          transfersEl.innerHTML = '<p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Hesaplama için kişi ve harcama ekleyin.</p>';
+        } else if (res.transfers.length === 0) {
+          transfersEl.innerHTML = '<div class="bg-success-container text-on-success-container rounded-DEFAULT p-gutter-md flex items-center gap-gutter-sm"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">check_circle</span><span data-design-text-token="label-lg" class="font-label text-label-lg">Herkes ödeşmiş durumda, borç yok!</span></div>';
+        } else {
+          transfersEl.innerHTML = res.transfers.map(function (t) {
+            return (
+              '<div class="bg-light-surface-container-low dark:bg-dark-surface-container rounded-DEFAULT p-gutter-md flex items-center justify-between gap-gutter-md">' +
+                '<div class="flex items-center gap-gutter-sm flex-wrap">' +
+                  '<span data-design-text-token="label-md" class="font-label text-label-md bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container px-gutter-sm py-gutter-xs rounded-full">' + escapeHTML(t.fromName) + '</span>' +
+                  '<span class="material-symbols-outlined text-title-md text-light-primary dark:text-dark-primary" aria-hidden="true">arrow_forward</span>' +
+                  '<span data-design-text-token="label-md" class="font-label text-label-md bg-success-container text-on-success-container px-gutter-sm py-gutter-xs rounded-full">' + escapeHTML(t.toName) + '</span>' +
+                '</div>' +
+                '<span data-design-text-token="title-md" class="font-title text-title-md text-light-primary dark:text-dark-primary tabular-nums shrink-0">' + formatTL(t.amount) + '</span>' +
+              '</div>'
+            );
+          }).join('');
+        }
+
+        if (res.individualBalances.length === 0) {
+          balancesEl.innerHTML = '<p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Kişi bulunmuyor.</p>';
+        } else {
+          const sorted = res.individualBalances.slice().sort(function (a, b) { return b.net - a.net; });
+          const maxAbs = Math.max.apply(null, sorted.map(function (p) { return Math.abs(p.net); }).concat([1]));
+
+          balancesEl.innerHTML = sorted.map(function (p) {
+            const isPos = p.net > 0.009;
+            const isNeg = p.net < -0.009;
+            const badgeClass = isPos
+              ? 'bg-success-container text-on-success-container'
+              : (isNeg ? 'bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container' : 'bg-light-surface-container dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant');
+            const label = isPos ? 'Alacaklı' : (isNeg ? 'Borçlu' : 'Ödeşmiş');
+            const netClass = isPos
+              ? 'text-success dark:text-emerald-400'
+              : (isNeg ? 'text-light-error dark:text-dark-error' : 'text-light-on-surface-variant dark:text-dark-on-surface-variant');
+            const prefix = isPos ? '+' : (isNeg ? '-' : '');
+            const barColor = isPos ? 'bg-success' : (isNeg ? 'bg-light-error dark:bg-dark-error' : 'bg-light-outline dark:bg-dark-outline');
+            const widthPct = (isPos || isNeg) ? Math.max(12, Math.min(100, Math.round((Math.abs(p.net) / maxAbs) * 100))) : 100;
+
+            return (
+              '<div class="bg-light-surface-container-low dark:bg-dark-surface-container rounded-DEFAULT p-gutter-md flex flex-col gap-gutter-sm">' +
+                '<div class="flex items-center justify-between gap-gutter-sm">' +
+                  '<div class="flex flex-col">' +
+                    '<span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">' + escapeHTML(p.name) + '</span>' +
+                    '<span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">Ödediği: ' + formatTL(p.paid) + ' • Payı: ' + formatTL(p.share) + '</span>' +
+                  '</div>' +
+                  '<div class="flex items-center gap-gutter-sm shrink-0">' +
+                    '<span data-design-text-token="label-md" class="font-label text-label-md px-gutter-sm py-gutter-xs rounded-full ' + badgeClass + '">' + label + '</span>' +
+                    '<span data-design-text-token="title-md" class="font-title text-title-md tabular-nums ' + netClass + '">' + prefix + formatTL(Math.abs(p.net)) + '</span>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="w-full h-1.5 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-highest overflow-hidden">' +
+                  '<div class="h-full rounded-full ' + barColor + '" style="width: ' + widthPct + '%"></div>' +
+                '</div>' +
+              '</div>'
+            );
+          }).join('');
+        }
+      }
+
+      function renderAll() {
+        renderParticipants();
+        renderExpenses();
+        renderSettlements();
+      }
+
+      function copySummaryToClipboard() {
+        if (state.participants.length === 0 || state.expenses.length === 0) {
+          showToast('Paylaşılacak harcama verisi bulunmuyor.');
+          return;
+        }
+        const res = calculateSettlements();
+        const lines = [];
+        lines.push('🧾 *ORTAK HESAP - MASRAF ÖZETİ*');
+        lines.push('💰 Toplam Grup Harcaması: *' + formatTL(res.totalGroupSpend) + '*');
+        lines.push('');
+        lines.push('💸 *KİM KİME NE KADAR GÖNDERMELİ?*');
+        if (res.transfers.length === 0) {
+          lines.push('✅ Herkes ödeşmiş durumda, borç yok!');
+        } else {
+          res.transfers.forEach(function (t) {
+            lines.push('• *' + t.fromName + '* ➔ *' + t.toName + '* kişisine *' + formatTL(t.amount) + '* göndermeli');
+          });
+        }
+        lines.push('');
+        lines.push('📊 *KİŞİ BAZLI BAKİYE ÖZETİ*');
+        res.individualBalances.forEach(function (p) {
+          let netStr = formatTL(0) + ' (Ödeşmiş)';
+          if (p.net > 0.009) netStr = '+' + formatTL(p.net) + ' (Alacaklı)';
+          else if (p.net < -0.009) netStr = '-' + formatTL(Math.abs(p.net)) + ' (Borçlu)';
+          lines.push('• ' + p.name + ': Ödediği ' + formatTL(p.paid) + ' | Payı ' + formatTL(p.share) + ' | Net: ' + netStr);
+        });
+
+        const summaryText = lines.join('\n');
+
+        function fallbackCopy() {
+          const textArea = document.createElement('textarea');
+          textArea.value = summaryText;
+          textArea.style.position = 'fixed';
+          textArea.style.left = '-9999px';
+          document.body.appendChild(textArea);
+          textArea.focus();
+          textArea.select();
+          try {
+            document.execCommand('copy');
+            showToast('Özet panoya kopyalandı! WhatsApp grubuna yapıştırabilirsiniz.');
+          } catch (e) {
+            showToast('Kopyalama başarısız oldu.');
+          }
+          document.body.removeChild(textArea);
+        }
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(summaryText).then(function () {
+            showToast('Özet panoya kopyalandı! WhatsApp grubuna yapıştırabilirsiniz.');
+          }).catch(fallbackCopy);
+        } else {
+          fallbackCopy();
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        syncThemeUI();
+
+        if (!loadState()) {
+          seedSampleData(true);
+        } else {
+          renderAll();
+        }
+
+        document.getElementById('btn-theme-toggle').addEventListener('click', toggleTheme);
+        document.getElementById('btn-theme-toggle-mobile').addEventListener('click', toggleTheme);
+
+        document.getElementById('add-participant-form').addEventListener('submit', function (e) {
+          e.preventDefault();
+          const input = document.getElementById('participant-name-input');
+          const name = input.value.trim();
+          if (!name) return;
+          if (state.participants.some(function (p) { return p.name.toLocaleLowerCase('tr-TR') === name.toLocaleLowerCase('tr-TR'); })) {
+            showToast('Bu isim zaten grupta var.');
+            return;
+          }
+          state.participants.push({ id: generateId(), name: name });
+          input.value = '';
+          saveState();
+          renderAll();
+          showToast(name + ' gruba eklendi.');
+        });
+
+        document.getElementById('add-expense-form').addEventListener('submit', function (e) {
+          e.preventDefault();
+          const desc = document.getElementById('expense-desc').value.trim();
+          const amt = parseFloat(document.getElementById('expense-amount').value);
+          const payerId = document.getElementById('expense-payer').value;
+          const splits = Array.from(document.querySelectorAll('input[name="split-participant"]:checked')).map(function (cb) { return cb.value; });
+          if (!desc || isNaN(amt) || amt <= 0 || splits.length === 0) return;
+
+          state.expenses.unshift({ id: generateId(), description: desc, amount: amt, payerId: payerId, splitBetweenIds: splits });
+          document.getElementById('expense-desc').value = '';
+          document.getElementById('expense-amount').value = '';
+          document.querySelectorAll('input[name="split-participant"]').forEach(function (cb) { cb.checked = true; });
+          updateToggleAllButtonText();
+          saveState();
+          renderAll();
+          showToast('Harcama eklendi.');
+        });
+
+        document.getElementById('btn-toggle-all-split').addEventListener('click', function () {
+          const boxes = document.querySelectorAll('input[name="split-participant"]');
+          const allChecked = Array.from(boxes).every(function (cb) { return cb.checked; });
+          boxes.forEach(function (cb) { cb.checked = !allChecked; });
+          updateToggleAllButtonText();
+        });
+
+        document.getElementById('split-checkboxes-container').addEventListener('change', updateToggleAllButtonText);
+
+        document.getElementById('btn-load-sample').addEventListener('click', function () {
+          if (state.participants.length > 0 || state.expenses.length > 0) {
+            openConfirmModal('Örnek Veriler Yüklensin mi?', 'Mevcut listenizin üzerine örnek tatil verileri yüklenecek.', function () {
+              seedSampleData(false);
+            });
+          } else {
+            seedSampleData(false);
+          }
+        });
+
+        document.getElementById('btn-reset-all').addEventListener('click', function () {
+          if (state.participants.length === 0 && state.expenses.length === 0) {
+            showToast('Temizlenecek veri zaten yok.');
+            return;
+          }
+          openConfirmModal('Tüm Veriler Silinsin mi?', 'Eklenen tüm kişiler ve harcama kayıtları kalıcı olarak temizlenecek.', function () {
+            state = { participants: [], expenses: [] };
+            saveState();
+            renderAll();
+            showToast('Tüm veriler sıfırlandı.');
+          });
+        });
+
+        document.getElementById('btn-share-summary').addEventListener('click', copySummaryToClipboard);
       });
-    });
-
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
-    }
-
-    updateApiStatus();
+    })();
   </script>
 </body>
 </html>
