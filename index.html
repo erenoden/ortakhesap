@@ -200,6 +200,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     html {
       scroll-behavior: smooth;
     }
+    input[type="text"],
+    input[type="number"],
+    input[type="email"],
+    input[type="tel"],
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
     [hidden] { display: none !important; }
   </style>
 </head>
@@ -256,7 +264,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </header>
 
           <form id="add-participant-form" class="flex items-center gap-gutter-sm">
-            <input type="text" id="participant-name-input" placeholder="İsim girin (ör. Ahmet, Ayşe...)" maxlength="30" autocomplete="off" class="flex-1 min-w-0 rounded-DEFAULT border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder-light-on-surface-variant dark:placeholder-dark-on-surface-variant focus:border-light-primary dark:focus:border-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary">
+            <input type="text" id="participant-name-input" placeholder="İsim girin (ör. Ahmet, Ayşe...)" maxlength="30" autocomplete="off" class="flex-1 min-w-0 rounded-DEFAULT border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container px-gutter-md py-gutter-sm font-body text-body-lg text-light-on-surface dark:text-dark-on-surface placeholder-light-on-surface-variant dark:placeholder-dark-on-surface-variant focus:border-light-primary dark:focus:border-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary">
             <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="submit" class="inline-flex items-center justify-center gap-gutter-xs bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-primary-container dark:hover:bg-dark-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary rounded-full px-gutter-lg py-gutter-sm shrink-0 transition-colors duration-state-change ease-state-change">
               <span class="material-symbols-outlined text-title-md" aria-hidden="true">person_add</span>
               <span data-design-text-token="label-lg" class="font-label text-label-lg">Ekle</span>
@@ -284,17 +292,17 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <div class="grid grid-cols-1 sm:grid-cols-12 gap-gutter-md">
               <div class="sm:col-span-7 flex flex-col gap-gutter-xs">
                 <label for="expense-desc" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Harcama Açıklaması</label>
-                <input type="text" id="expense-desc" placeholder="Örn: Akşam Yemeği, Yakıt, Müze..." maxlength="50" required class="w-full rounded-DEFAULT border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder-light-on-surface-variant dark:placeholder-dark-on-surface-variant focus:border-light-primary dark:focus:border-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary">
+                <input type="text" id="expense-desc" placeholder="Örn: Akşam Yemeği, Yakıt, Müze..." maxlength="50" required class="w-full rounded-DEFAULT border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container px-gutter-md py-gutter-sm font-body text-body-lg text-light-on-surface dark:text-dark-on-surface placeholder-light-on-surface-variant dark:placeholder-dark-on-surface-variant focus:border-light-primary dark:focus:border-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary">
               </div>
               <div class="sm:col-span-5 flex flex-col gap-gutter-xs">
                 <label for="expense-amount" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Tutar (₺)</label>
-                <input type="number" id="expense-amount" placeholder="0,00" step="0.01" min="0.01" inputmode="decimal" required class="w-full rounded-DEFAULT border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface tabular-nums placeholder-light-on-surface-variant dark:placeholder-dark-on-surface-variant focus:border-light-primary dark:focus:border-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary">
+                <input type="number" id="expense-amount" placeholder="0,00" step="0.01" min="0.01" inputmode="decimal" required class="w-full rounded-DEFAULT border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container px-gutter-md py-gutter-sm font-mono text-body-lg text-light-on-surface dark:text-dark-on-surface tabular-nums placeholder-light-on-surface-variant dark:placeholder-dark-on-surface-variant focus:border-light-primary dark:focus:border-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary">
               </div>
             </div>
 
             <div class="flex flex-col gap-gutter-xs">
               <label for="expense-payer" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Kim Ödedi?</label>
-              <select id="expense-payer" class="w-full rounded-DEFAULT border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary"></select>
+              <select id="expense-payer" class="w-full rounded-DEFAULT border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container px-gutter-md py-gutter-sm font-body text-body-lg text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary"></select>
             </div>
 
             <div class="flex flex-col gap-gutter-sm">
