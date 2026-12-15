@@ -3,8 +3,8 @@
   "short_name": "Ortak Hesap",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#121212",
-  "theme_color": "#121212",
+  "background_color": "#FAF8FF",
+  "theme_color": "#004369",
   "icons": [
     {
       "src": "./favicon.png",
